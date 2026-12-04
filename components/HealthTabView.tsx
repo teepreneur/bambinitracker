@@ -3,7 +3,9 @@ import { BambiniText } from '@/components/design-system/BambiniText';
 import { GrowthLogModal } from '@/components/GrowthLogModal';
 import { SymptomLogModal } from '@/components/SymptomLogModal';
 import { VaccinationCard } from '@/components/VaccinationCard';
+import { useColorScheme } from '@/components/useColorScheme';
 import { useGrowthMeasurements, useHealthLogs, useVaccinations } from '@/hooks/useData';
+import { withAlpha } from '@/utils/ui';
 import { format } from 'date-fns';
 import * as Haptics from 'expo-haptics';
 import { Activity, Calendar, ChevronDown, ChevronRight, Plus, Ruler, Scale, Shield, Sparkles } from 'lucide-react-native';
@@ -41,6 +43,7 @@ const HEALTH_TIPS = [
 ];
 
 export function HealthTabView({ child, theme }: { child: any; theme: any }) {
+    const isDark = useColorScheme() === 'dark';
     const { data: vaccinations, isLoading: loadingVax } = useVaccinations(child?.id);
     const { data: healthLogs, isLoading: loadingLogs } = useHealthLogs(child?.id);
     const { data: growthData, isLoading: loadingGrowth } = useGrowthMeasurements(child?.id);
@@ -108,18 +111,18 @@ export function HealthTabView({ child, theme }: { child: any; theme: any }) {
     return (
         <View style={styles.container}>
             {/* Quick Health Insights */}
-            <BambiniCard variant="flat" style={[styles.insightsCard, { backgroundColor: '#F0F9FF', borderColor: '#BAE6FD' }]}>
+            <BambiniCard variant="flat" style={[styles.insightsCard, { backgroundColor: withAlpha('#3B82F6', 0.10), borderColor: withAlpha('#3B82F6', 0.30) }]}>
                 <View style={[styles.insightHeaderRow, { alignItems: 'center', marginBottom: 12 }]}>
-                    <View style={[styles.insightIconBox, { backgroundColor: '#3B82F615' }]}>
+                    <View style={[styles.insightIconBox, { backgroundColor: withAlpha('#3B82F6', 0.16) }]}>
                         <Sparkles color="#3B82F6" size={20} />
                     </View>
-                    <BambiniText variant="h3" weight="bold" color="#0369A1">Quick Wellness Tip</BambiniText>
+                    <BambiniText variant="h3" weight="bold" color={isDark ? '#7DD3FC' : '#0369A1'}>Quick Wellness Tip</BambiniText>
                 </View>
                 <View style={{ gap: 8 }}>
                     {dailyTips.map((tip, idx) => (
                         <View key={idx} style={{ flexDirection: 'row', alignItems: 'flex-start' }}>
-                            <BambiniText variant="caption" color="#0EA5E9" style={{ marginRight: 6, lineHeight: 18 }}>•</BambiniText>
-                            <BambiniText variant="caption" color="#0EA5E9" style={{ flex: 1, lineHeight: 18 }}>
+                            <BambiniText variant="caption" color={isDark ? '#7DD3FC' : '#0EA5E9'} style={{ marginRight: 6, lineHeight: 18 }}>•</BambiniText>
+                            <BambiniText variant="caption" color={isDark ? '#7DD3FC' : '#0EA5E9'} style={{ flex: 1, lineHeight: 18 }}>
                                 {tip}
                             </BambiniText>
                         </View>
@@ -158,7 +161,7 @@ export function HealthTabView({ child, theme }: { child: any; theme: any }) {
                         {[...growthData].reverse().map((measurement: any) => (
                             <TouchableOpacity
                                 key={measurement.id}
-                                style={[styles.recentGrowthCard, { minWidth: 260 }]}
+                                style={[styles.recentGrowthCard, { minWidth: 260, backgroundColor: theme.surface }]}
                                 onPress={() => handleOpenGrowthModal(measurement)}
                                 activeOpacity={0.7}
                             >
@@ -175,7 +178,7 @@ export function HealthTabView({ child, theme }: { child: any; theme: any }) {
                                     </BambiniText>
                                     <BambiniText variant="caption" color={theme.textSecondary}>Weight</BambiniText>
                                 </View>
-                                <View style={[styles.growthMetricDivider, { marginTop: 16 }]} />
+                                <View style={[styles.growthMetricDivider, { marginTop: 16, backgroundColor: theme.border }]} />
                                 <View style={[styles.growthMetric, { marginTop: 16 }]}>
                                     <Ruler color={theme.textSecondary} size={16} style={{ marginBottom: 4 }} />
                                     <BambiniText variant="h3" weight="bold" color={theme.text}>
@@ -212,7 +215,7 @@ export function HealthTabView({ child, theme }: { child: any; theme: any }) {
                                         style={[
                                             styles.vaxGroupHeader,
                                             {
-                                                backgroundColor: '#FFFFFF',
+                                                backgroundColor: theme.surface,
                                                 padding: 16,
                                                 borderRadius: 20,
                                                 borderWidth: 1,
@@ -300,7 +303,7 @@ export function HealthTabView({ child, theme }: { child: any; theme: any }) {
                 ) : healthLogs && healthLogs.length > 0 ? (
                     <View style={styles.logsList}>
                         {healthLogs.slice(0, 5).map((log: any) => (
-                            <View key={log.id} style={[styles.logItem, { borderColor: theme.border }]}>
+                            <View key={log.id} style={[styles.logItem, { borderColor: theme.border, backgroundColor: theme.surface }]}>
                                 <View style={styles.logHeader}>
                                     <BambiniText variant="caption" weight="bold" color={theme.text}>
                                         {format(new Date(log.log_date), 'MMM d, yyyy')}

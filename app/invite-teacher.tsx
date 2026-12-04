@@ -5,13 +5,16 @@ import { ChildAvatar } from '@/components/design-system/ChildAvatar';
 import { useColorScheme } from '@/components/useColorScheme';
 import Colors from '@/constants/Colors';
 import { useChildren, useGenerateInviteCode } from '@/hooks/useData';
+import { withAlpha } from '@/utils/ui';
 import * as Clipboard from 'expo-clipboard';
 import { useRouter } from 'expo-router';
 import { CheckCircle2, ChevronLeft, Clock, Copy, Link2 } from 'lucide-react-native';
 import React, { useState } from 'react';
 import { Alert, ScrollView, StyleSheet, TouchableOpacity, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 export default function InviteTeacherScreen() {
+    const insets = useSafeAreaInsets();
     const router = useRouter();
     const colorScheme = useColorScheme();
     const theme = Colors[colorScheme === 'dark' ? 'dark' : 'light'];
@@ -62,14 +65,14 @@ export default function InviteTeacherScreen() {
 
     return (
         <ScrollView
-            style={{ flex: 1, backgroundColor: '#FDFBF2' }}
+            style={{ flex: 1, backgroundColor: theme.background }}
             contentContainerStyle={styles.container}
             showsVerticalScrollIndicator={false}
         >
             {/* Header */}
-            <View style={styles.header}>
-                <TouchableOpacity style={styles.backButton} onPress={() => router.back()}>
-                    <ChevronLeft color="#1A1A1A" size={28} />
+            <View style={[styles.header, { paddingTop: insets.top + 12 }]}>
+                <TouchableOpacity style={[styles.backButton, { backgroundColor: theme.surface }]} onPress={() => router.back()}>
+                    <ChevronLeft color={theme.text} size={28} />
                 </TouchableOpacity>
                 <BambiniText variant="h2" weight="bold" style={{ fontSize: 20 }}>Invite Teacher</BambiniText>
                 <View style={{ width: 44 }} />
@@ -77,13 +80,13 @@ export default function InviteTeacherScreen() {
 
             {/* Intro */}
             <View style={styles.introSection}>
-                <View style={styles.introIcon}>
+                <View style={[styles.introIcon, { backgroundColor: withAlpha('#F5A623', 0.16) }]}>
                     <Link2 color="#F5A623" size={32} />
                 </View>
-                <BambiniText variant="h2" weight="bold" color="#1A1A1A" style={{ textAlign: 'center', marginTop: 16 }}>
+                <BambiniText variant="h2" weight="bold" color={theme.text} style={{ textAlign: 'center', marginTop: 16 }}>
                     Share with Teacher
                 </BambiniText>
-                <BambiniText variant="body" color="#8E8E93" style={{ textAlign: 'center', marginTop: 8, lineHeight: 22, paddingHorizontal: 20 }}>
+                <BambiniText variant="body" color={theme.textSecondary} style={{ textAlign: 'center', marginTop: 8, lineHeight: 22, paddingHorizontal: 20 }}>
                     Generate a code your child's teacher can use to add them to their account. The teacher will be able to view activities and log observations.
                 </BambiniText>
             </View>
@@ -98,7 +101,8 @@ export default function InviteTeacherScreen() {
                                 key={child.id}
                                 style={[
                                     styles.childOption,
-                                    selectedChildId === child.id && styles.childOptionActive,
+                                    { backgroundColor: theme.surface, borderColor: theme.border },
+                                    selectedChildId === child.id && { borderColor: theme.tint, backgroundColor: theme.tintSoft },
                                 ]}
                                 onPress={() => setSelectedChildId(child.id)}
                                 activeOpacity={0.8}
@@ -107,7 +111,7 @@ export default function InviteTeacherScreen() {
                                 <BambiniText
                                     variant="body"
                                     weight={selectedChildId === child.id ? 'bold' : 'medium'}
-                                    color={selectedChildId === child.id ? '#26B8B8' : '#555555'}
+                                    color={selectedChildId === child.id ? theme.tint : theme.textSecondary}
                                     style={{ marginTop: 8, textAlign: 'center' }}
                                     numberOfLines={1}
                                 >
@@ -115,7 +119,7 @@ export default function InviteTeacherScreen() {
                                 </BambiniText>
                                 {selectedChildId === child.id && (
                                     <View style={styles.selectedCheck}>
-                                        <CheckCircle2 color="#26B8B8" size={16} fill="#E8F8F5" />
+                                        <CheckCircle2 color={theme.tint} size={16} fill={theme.tintSoft} />
                                     </View>
                                 )}
                             </TouchableOpacity>
@@ -137,16 +141,16 @@ export default function InviteTeacherScreen() {
             {/* Code Display */}
             {generatedCode && (
                 <View style={styles.codeSection}>
-                    <BambiniCard style={styles.codeCard} variant="flat" padding="none">
-                        <BambiniText variant="caption" weight="bold" color="#8E8E93" style={{ marginBottom: 8 }}>
+                    <BambiniCard style={[styles.codeCard, { backgroundColor: theme.surface, borderColor: theme.border }]} variant="flat" padding="none">
+                        <BambiniText variant="caption" weight="bold" color={theme.textSecondary} style={{ marginBottom: 8 }}>
                             INVITE CODE FOR {selectedChildName.toUpperCase()}
                         </BambiniText>
 
                         {/* Code Display */}
                         <View style={styles.codeDisplay}>
                             {generatedCode.split('').map((char, idx) => (
-                                <View key={idx} style={styles.codeChar}>
-                                    <BambiniText variant="h1" weight="bold" color="#1A1A1A" style={{ fontSize: 32 }}>
+                                <View key={idx} style={[styles.codeChar, { backgroundColor: theme.surfaceAlt, borderColor: theme.border }]}>
+                                    <BambiniText variant="h1" weight="bold" color={theme.text} style={{ fontSize: 32 }}>
                                         {char}
                                     </BambiniText>
                                 </View>
@@ -154,7 +158,7 @@ export default function InviteTeacherScreen() {
                         </View>
 
                         {/* Copy Button */}
-                        <TouchableOpacity style={styles.copyButton} onPress={handleCopy} activeOpacity={0.8}>
+                        <TouchableOpacity style={[styles.copyButton, { backgroundColor: theme.tintSoft }]} onPress={handleCopy} activeOpacity={0.8}>
                             {copied ? (
                                 <>
                                     <CheckCircle2 color="#4CAF50" size={18} />
@@ -164,8 +168,8 @@ export default function InviteTeacherScreen() {
                                 </>
                             ) : (
                                 <>
-                                    <Copy color="#26B8B8" size={18} />
-                                    <BambiniText variant="body" weight="bold" color="#26B8B8" style={{ marginLeft: 8 }}>
+                                    <Copy color={theme.tint} size={18} />
+                                    <BambiniText variant="body" weight="bold" color={theme.tint} style={{ marginLeft: 8 }}>
                                         Copy Code
                                     </BambiniText>
                                 </>
@@ -184,31 +188,31 @@ export default function InviteTeacherScreen() {
                     </BambiniCard>
 
                     {/* Instructions */}
-                    <BambiniCard style={styles.instructionsCard} variant="flat" padding="none">
-                        <BambiniText variant="body" weight="bold" color="#1A1A1A" style={{ marginBottom: 8 }}>
+                    <BambiniCard style={[styles.instructionsCard, { backgroundColor: theme.surface, borderColor: theme.border }]} variant="flat" padding="none">
+                        <BambiniText variant="body" weight="bold" color={theme.text} style={{ marginBottom: 8 }}>
                             How it works
                         </BambiniText>
                         <View style={styles.stepRow}>
-                            <View style={styles.stepBubble}>
-                                <BambiniText variant="caption" weight="bold" color="#26B8B8">1</BambiniText>
+                            <View style={[styles.stepBubble, { backgroundColor: theme.tintSoft }]}>
+                                <BambiniText variant="caption" weight="bold" color={theme.tint}>1</BambiniText>
                             </View>
-                            <BambiniText variant="body" color="#555555" style={{ flex: 1 }}>
+                            <BambiniText variant="body" color={theme.textSecondary} style={{ flex: 1 }}>
                                 Share this code with your child's teacher
                             </BambiniText>
                         </View>
                         <View style={styles.stepRow}>
-                            <View style={styles.stepBubble}>
-                                <BambiniText variant="caption" weight="bold" color="#26B8B8">2</BambiniText>
+                            <View style={[styles.stepBubble, { backgroundColor: theme.tintSoft }]}>
+                                <BambiniText variant="caption" weight="bold" color={theme.tint}>2</BambiniText>
                             </View>
-                            <BambiniText variant="body" color="#555555" style={{ flex: 1 }}>
+                            <BambiniText variant="body" color={theme.textSecondary} style={{ flex: 1 }}>
                                 Teacher enters the code in their Bambini app
                             </BambiniText>
                         </View>
                         <View style={styles.stepRow}>
-                            <View style={styles.stepBubble}>
-                                <BambiniText variant="caption" weight="bold" color="#26B8B8">3</BambiniText>
+                            <View style={[styles.stepBubble, { backgroundColor: theme.tintSoft }]}>
+                                <BambiniText variant="caption" weight="bold" color={theme.tint}>3</BambiniText>
                             </View>
-                            <BambiniText variant="body" color="#555555" style={{ flex: 1 }}>
+                            <BambiniText variant="body" color={theme.textSecondary} style={{ flex: 1 }}>
                                 They can now view activities and log observations
                             </BambiniText>
                         </View>
@@ -223,7 +227,7 @@ export default function InviteTeacherScreen() {
                             setSelectedChildId(null);
                         }}
                     >
-                        <BambiniText variant="body" weight="bold" color="#26B8B8">
+                        <BambiniText variant="body" weight="bold" color={theme.tint}>
                             Generate Another Code
                         </BambiniText>
                     </TouchableOpacity>

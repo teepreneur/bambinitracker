@@ -1,6 +1,6 @@
 # AGENTS.md
 
-Expo SDK 57 / React Native 0.86 / expo-router app ("Bambini" child-development tracker). Supabase supplies auth, Postgres (RLS), and Edge Functions. TypeScript strict mode; no ESLint, no test runner, no CI. Verification = `npx tsc --noEmit` plus Metro bundling succeeding.
+Expo SDK 58 / React Native 0.88 / expo-router app ("Bambini" child-development tracker). Supabase supplies auth, Postgres (RLS), and Edge Functions. TypeScript strict mode; no ESLint, no test runner, no CI. Verification = `npx tsc --noEmit` plus Metro bundling succeeding.
 
 ## Commands
 
@@ -10,9 +10,11 @@ npx tsc --noEmit          # typecheck
 node scripts/<name>.mjs   # standalone DB seed / check / Gemini test scripts
 ```
 
-- `npm run dev` (referenced in README) does not exist. Scripts are only `start`, `android`, `ios`, `web`.
+- `npm run dev` (referenced in README) does not exist. Scripts are `start`, `android`, `ios`, `web`.
+- `.npmrc` sets `legacy-peer-deps=true`: `@react-native-community/datetimepicker` declares an optional peer on `react-native-windows`, whose latest release still peers RN 0.85 and conflicts with RN 0.88 in npm 11. Don't remove it without checking `npm install` resolves.
+- Expo 58's `@expo/cli` parses `x-forwarded-proto` correctly (it takes the first protocol from a list such as `https, http`), so the old `patches/` + `patch-package` workaround is gone. Do not re-add it after upgrading Expo.
 - `--tunnel` fails under the robot `EXPO_TOKEN` (ngrok "robot user" error); use `--lan`. `--host 0.0.0.0` is not a valid `expo start` flag.
-- Expo Go cannot open this project (SDK 57 is past what Expo Go supports) — device testing needs an EAS development build (`expo-dev-client` is installed; EAS project owned by `triumphtetteh`, robot-token-less `eas login` required).
+- Expo Go supports SDK 58, but this app uses custom native modules (`react-native-paystack-webview`, etc.), so real device testing still needs an EAS development build (`expo-dev-client` is installed; EAS project owned by `triumphtetteh`, robot-token-less `eas login` required).
 
 ## Expo-router / navigation constraints
 

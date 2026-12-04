@@ -5,9 +5,11 @@ import { ParentAvatar } from '@/components/design-system/ParentAvatar';
 import { useColorScheme } from '@/components/useColorScheme';
 import Colors from '@/constants/Colors';
 import { useChildren, useProfile } from '@/hooks/useData';
+import { useRefresh } from '@/hooks/useRefresh';
 import { supabase } from '@/lib/supabase';
 import { clearAppCache } from '@/lib/query';
 import { getChildAgeShort } from '@/utils/childAge';
+import { withAlpha } from '@/utils/ui';
 import { useRouter } from 'expo-router';
 import {
     Bell, ChevronRight, Edit3,
@@ -16,12 +18,15 @@ import {
     UserPlus
 } from 'lucide-react-native';
 import React from 'react';
-import { Alert, ScrollView, StyleSheet, TouchableOpacity, View } from 'react-native';
+import { Alert, RefreshControl, ScrollView, StyleSheet, TouchableOpacity, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 export default function ProfileScreen() {
+    const insets = useSafeAreaInsets();
     const router = useRouter();
     const colorScheme = useColorScheme();
     const theme = Colors[colorScheme === 'dark' ? 'dark' : 'light'];
+    const { refreshing, onRefresh } = useRefresh();
 
     const { data: profile } = useProfile();
     const { data: children = [] } = useChildren();
@@ -66,16 +71,19 @@ export default function ProfileScreen() {
 
     return (
         <ScrollView
-            style={[styles.container, { backgroundColor: '#FDFBF2' }]}
-            contentContainerStyle={{ paddingBottom: 60 }}
+            style={[styles.container, { backgroundColor: theme.background }]}
+            contentContainerStyle={{ paddingBottom: 32 }}
             showsVerticalScrollIndicator={false}
+            refreshControl={
+                <RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={theme.tint} colors={[theme.tint]} />
+            }
         >
             {/* Profile Header */}
-            <View style={styles.header}>
+            <View style={[styles.header, { paddingTop: insets.top + 12 }]}>
                 <View style={styles.avatarContainer}>
                     <ParentAvatar avatarUrl={avatarUrl} initials={initials} size={88} />
                     <TouchableOpacity
-                        style={styles.editAvatarBadge}
+                        style={[styles.editAvatarBadge, { borderColor: theme.background }]}
                         onPress={() => router.push('/edit-profile')}
                     >
                         <Edit3 color="#FFFFFF" size={12} />
@@ -84,13 +92,13 @@ export default function ProfileScreen() {
                 <BambiniText variant="h1" weight="bold" style={{ marginTop: 16, fontSize: 24 }}>
                     {userName}
                 </BambiniText>
-                <View style={styles.roleChip}>
+                <View style={[styles.roleChip, { backgroundColor: theme.tintSoft }]}>
                     <View style={[styles.roleDot, { backgroundColor: userRole === 'teacher' ? '#F5A623' : '#26B8B8' }]} />
                     <BambiniText variant="caption" weight="bold" color={userRole === 'teacher' ? '#F5A623' : '#26B8B8'}>
                         {userRole.charAt(0).toUpperCase() + userRole.slice(1)}
                     </BambiniText>
                 </View>
-                <BambiniText variant="caption" color="#8E8E93" style={{ marginTop: 4 }}>
+                <BambiniText variant="caption" color={theme.textSecondary} style={{ marginTop: 4 }}>
                     {userEmail}
                 </BambiniText>
             </View>
@@ -100,7 +108,7 @@ export default function ProfileScreen() {
                 <View style={styles.sectionHeaderRow}>
                     <BambiniText variant="h2" weight="bold" style={{ fontSize: 18 }}>My Children</BambiniText>
                     <TouchableOpacity onPress={() => router.push('/(tabs)/add-child')}>
-                        <View style={styles.addChildMini}>
+                        <View style={[styles.addChildMini, { backgroundColor: theme.tintSoft }]}>
                             <UserPlus color="#26B8B8" size={16} />
                             <BambiniText variant="caption" weight="bold" color="#26B8B8" style={{ marginLeft: 4 }}>
                                 Add
@@ -117,23 +125,23 @@ export default function ProfileScreen() {
                     {children.map((child: any) => (
                         <TouchableOpacity
                             key={child.id}
-                            style={styles.childCard}
+                            style={[styles.childCard, { backgroundColor: theme.surface, borderColor: theme.border }]}
                             onPress={() => router.push({
                                 pathname: '/edit-child',
                                 params: { childId: child.id }
                             })}
                             activeOpacity={0.8}
                         >
-                            <View style={styles.childAvatarWrap}>
+                            <View style={[styles.childAvatarWrap, { backgroundColor: theme.surface }]}>
                                 <ChildAvatar photoUrl={child.photo_url} size={52} />
                             </View>
-                            <BambiniText variant="body" weight="bold" color="#1A1A1A" numberOfLines={1} style={{ marginTop: 10, textAlign: 'center' }}>
+                            <BambiniText variant="body" weight="bold" color={theme.text} numberOfLines={1} style={{ marginTop: 10, textAlign: 'center' }}>
                                 {child.name}
                             </BambiniText>
-                            <BambiniText variant="caption" color="#8E8E93" style={{ marginTop: 2 }}>
+                            <BambiniText variant="caption" color={theme.textSecondary} style={{ marginTop: 2 }}>
                                 {child.dob ? getChildAgeShort(child.dob) : '—'}
                             </BambiniText>
-                            <View style={styles.editBadge}>
+                            <View style={[styles.editBadge, { backgroundColor: theme.tintSoft }]}>
                                 <Edit3 color="#26B8B8" size={12} />
                             </View>
                         </TouchableOpacity>
@@ -141,11 +149,11 @@ export default function ProfileScreen() {
 
                     {/* Add Child Card */}
                     <TouchableOpacity
-                        style={[styles.childCard, styles.addChildCard]}
+                        style={[styles.childCard, styles.addChildCard, { backgroundColor: theme.surface }]}
                         onPress={() => router.push('/(tabs)/add-child')}
                         activeOpacity={0.8}
                     >
-                        <View style={styles.addChildCircle}>
+                        <View style={[styles.addChildCircle, { backgroundColor: theme.tintSoft }]}>
                             <UserPlus color="#26B8B8" size={24} />
                         </View>
                         <BambiniText variant="caption" weight="bold" color="#26B8B8" style={{ marginTop: 10, textAlign: 'center' }}>
@@ -158,21 +166,21 @@ export default function ProfileScreen() {
             {/* Teacher Sharing Section */}
             <View style={styles.section}>
                 <BambiniText variant="h2" weight="bold" style={{ fontSize: 18, marginBottom: 12 }}>Teacher Sharing</BambiniText>
-                <BambiniCard style={styles.menuCard} variant="flat" padding="none">
+                <BambiniCard style={[styles.menuCard, { backgroundColor: theme.surface, borderColor: theme.border }]} variant="flat" padding="none">
                     <TouchableOpacity
                         style={styles.menuItem}
                         onPress={() => router.push('/invite-teacher')}
                     >
-                        <View style={[styles.menuIconContainer, { backgroundColor: '#FFF3E0' }]}>
+                        <View style={[styles.menuIconContainer, { backgroundColor: withAlpha('#F5A623', 0.16) }]}>
                             <Link2 size={20} color="#F5A623" />
                         </View>
                         <View style={{ flex: 1, marginLeft: 12 }}>
                             <BambiniText variant="body" weight="bold">Invite Teacher</BambiniText>
-                            <BambiniText variant="caption" color="#8E8E93">
+                            <BambiniText variant="caption" color={theme.textSecondary}>
                                 Generate a code for your child's teacher
                             </BambiniText>
                         </View>
-                        <ChevronRight size={18} color="#C0C0C0" />
+                        <ChevronRight size={18} color={theme.tabIconDefault} />
                     </TouchableOpacity>
                 </BambiniCard>
             </View>
@@ -180,43 +188,43 @@ export default function ProfileScreen() {
             {/* Account Section */}
             <View style={styles.section}>
                 <BambiniText variant="h2" weight="bold" style={{ fontSize: 18, marginBottom: 12 }}>Account</BambiniText>
-                <BambiniCard style={styles.menuCard} variant="flat" padding="none">
+                <BambiniCard style={[styles.menuCard, { backgroundColor: theme.surface, borderColor: theme.border }]} variant="flat" padding="none">
                     <TouchableOpacity
                         style={styles.menuItem}
                         onPress={() => router.push('/edit-profile')}
                     >
-                        <View style={[styles.menuIconContainer, { backgroundColor: '#E3F2FD' }]}>
+                        <View style={[styles.menuIconContainer, { backgroundColor: withAlpha('#2196F3', 0.16) }]}>
                             <Edit3 size={20} color="#2196F3" />
                         </View>
                         <BambiniText style={{ flex: 1, marginLeft: 12 }}>Edit Profile</BambiniText>
-                        <ChevronRight size={18} color="#C0C0C0" />
+                        <ChevronRight size={18} color={theme.tabIconDefault} />
                     </TouchableOpacity>
 
-                    <View style={styles.divider} />
+                    <View style={[styles.divider, { backgroundColor: theme.border }]} />
 
                     <TouchableOpacity style={styles.menuItem}>
-                        <View style={[styles.menuIconContainer, { backgroundColor: '#E8F5E9' }]}>
+                        <View style={[styles.menuIconContainer, { backgroundColor: withAlpha('#4CAF50', 0.16) }]}>
                             <Bell size={20} color="#4CAF50" />
                         </View>
                         <BambiniText style={{ flex: 1, marginLeft: 12 }}>Notifications</BambiniText>
-                        <ChevronRight size={18} color="#C0C0C0" />
+                        <ChevronRight size={18} color={theme.tabIconDefault} />
                     </TouchableOpacity>
 
-                    <View style={styles.divider} />
+                    <View style={[styles.divider, { backgroundColor: theme.border }]} />
 
                     <TouchableOpacity style={styles.menuItem} onPress={() => router.push('/about')}>
-                        <View style={[styles.menuIconContainer, { backgroundColor: '#F3E5F5' }]}>
+                        <View style={[styles.menuIconContainer, { backgroundColor: withAlpha('#9C27B0', 0.16) }]}>
                             <Info size={20} color="#9C27B0" />
                         </View>
                         <BambiniText style={{ flex: 1, marginLeft: 12 }}>About Bambini</BambiniText>
-                        <ChevronRight size={18} color="#C0C0C0" />
+                        <ChevronRight size={18} color={theme.tabIconDefault} />
                     </TouchableOpacity>
                 </BambiniCard>
             </View>
 
             {/* Sign Out */}
             <View style={[styles.section, { marginTop: 8 }]}>
-                <TouchableOpacity style={styles.signOutButton} onPress={handleSignOut}>
+                <TouchableOpacity style={[styles.signOutButton, { backgroundColor: withAlpha('#FF6B6B', 0.10), borderColor: withAlpha('#FF6B6B', 0.25) }]} onPress={handleSignOut}>
                     <LogOut size={18} color="#FF6B6B" />
                     <BambiniText variant="body" weight="bold" color="#FF6B6B" style={{ marginLeft: 8 }}>
                         Sign Out
@@ -224,7 +232,7 @@ export default function ProfileScreen() {
                 </TouchableOpacity>
             </View>
 
-            <BambiniText variant="caption" color="#C0C0C0" style={{ textAlign: 'center', marginTop: 16 }}>
+            <BambiniText variant="caption" color={theme.textSecondary} style={{ textAlign: 'center', marginTop: 16 }}>
                 Bambini Tracker v1.0.0
             </BambiniText>
         </ScrollView>

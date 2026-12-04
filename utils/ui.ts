@@ -86,3 +86,22 @@ export const getDynamicGreeting = (): string => {
     if (hour < 17) return 'Good afternoon,';
     return 'Good evening,';
 };
+
+/**
+ * Turn a hex color into an rgba() string so brand colors can be used as
+ * translucent tints on both light and dark surfaces.
+ */
+export const withAlpha = (hex: string, alpha: number): string => {
+    const value = hex.trim().replace('#', '');
+    const expanded = value.length === 3
+        ? value.split('').map((c) => c + c).join('')
+        : value;
+
+    if (!/^[0-9a-f]{6}$/i.test(expanded)) return hex;
+
+    const r = parseInt(expanded.slice(0, 2), 16);
+    const g = parseInt(expanded.slice(2, 4), 16);
+    const b = parseInt(expanded.slice(4, 6), 16);
+
+    return `rgba(${r}, ${g}, ${b}, ${alpha})`;
+};

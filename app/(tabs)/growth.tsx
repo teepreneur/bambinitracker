@@ -4,11 +4,13 @@ import { GrowthChartsTab } from '@/components/GrowthChartsTab';
 import { useColorScheme } from '@/components/useColorScheme';
 import Colors from '@/constants/Colors';
 import { useChildren } from '@/hooks/useData';
+import { useRefresh } from '@/hooks/useRefresh';
 import * as Haptics from 'expo-haptics';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import React, { useEffect, useState } from 'react';
 import {
     ActivityIndicator,
+    RefreshControl,
     ScrollView,
     StyleSheet,
     TouchableOpacity,
@@ -26,6 +28,7 @@ export default function GrowthScreen() {
     const colorScheme = useColorScheme();
     const theme = Colors[colorScheme === 'dark' ? 'dark' : 'light'];
     const router = useRouter();
+    const { refreshing, onRefresh } = useRefresh();
     const params = useLocalSearchParams<{ tab?: string }>();
     const [activeTab, setActiveTab] = useState<'Overview' | 'Milestones' | 'Timeline' | 'Health'>(
         (params.tab as any) || 'Overview'
@@ -44,9 +47,12 @@ export default function GrowthScreen() {
 
     return (
         <ScrollView
-            style={[styles.container, { backgroundColor: '#f9f5ea' }]}
+            style={[styles.container, { backgroundColor: theme.background }]}
             contentContainerStyle={{ paddingBottom: 120 }}
             showsVerticalScrollIndicator={false}
+            refreshControl={
+                <RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={theme.tint} colors={[theme.tint]} />
+            }
         >
             {/* Header */}
             <View style={[styles.header, { marginTop: Math.max(insets.top, 20) + 10 }]}>

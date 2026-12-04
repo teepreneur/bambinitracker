@@ -8,7 +8,7 @@ import { useColorScheme } from '@/components/useColorScheme';
 import Colors from '@/constants/Colors';
 import { useCompleteActivity, useDailySummary, useMilestonesCatalog, useToggleChildMilestone, useChildren } from '@/hooks/useData';
 import { supabase } from '@/lib/supabase';
-import { getActivityEmoji, getDomainColor } from '@/utils/ui';
+import { getActivityEmoji, getDomainColor, withAlpha } from '@/utils/ui';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import * as Haptics from 'expo-haptics';
 import { useLocalSearchParams, useRouter } from 'expo-router';
@@ -155,10 +155,10 @@ export default function ActivityDetailScreen() {
 
     if (isLoading) {
         return (
-            <View style={[styles.container, { backgroundColor: '#f9f5ea' }]}>
-                <View style={[styles.heroHeader, { backgroundColor: '#FFFFFF', paddingBottom: 60 }]}>
-                    <TouchableOpacity style={styles.backButtonFloating} onPress={() => router.back()}>
-                        <ChevronLeft color="#1A1A1A" size={28} />
+            <View style={[styles.container, { backgroundColor: theme.background }]}>
+                <View style={[styles.heroHeader, { backgroundColor: theme.surface, paddingBottom: 60 }]}>
+                    <TouchableOpacity style={[styles.backButtonFloating, { backgroundColor: theme.surfaceAlt }]} onPress={() => router.back()}>
+                        <ChevronLeft color={theme.text} size={28} />
                     </TouchableOpacity>
                     <BambiniSkeleton width={120} height={120} borderRadius={60} style={{ alignSelf: 'center', marginTop: 100 }} />
                 </View>
@@ -173,9 +173,9 @@ export default function ActivityDetailScreen() {
 
     if (!activity) {
         return (
-            <View style={[styles.container, { backgroundColor: '#f9f5ea', justifyContent: 'center', alignItems: 'center' }]}>
-                <TouchableOpacity style={styles.backButtonFloating} onPress={() => router.back()}>
-                    <ChevronLeft color="#1A1A1A" size={28} />
+            <View style={[styles.container, { backgroundColor: theme.background, justifyContent: 'center', alignItems: 'center' }]}>
+                <TouchableOpacity style={[styles.backButtonFloating, { backgroundColor: theme.surfaceAlt }]} onPress={() => router.back()}>
+                    <ChevronLeft color={theme.text} size={28} />
                 </TouchableOpacity>
                 <BambiniText variant="h2" weight="bold" color={theme.textSecondary}>Activity not found</BambiniText>
             </View>
@@ -183,7 +183,7 @@ export default function ActivityDetailScreen() {
     }
 
     return (
-        <View style={{ flex: 1, backgroundColor: '#f9f5ea' }}>
+        <View style={{ flex: 1, backgroundColor: theme.background }}>
             <ScrollView 
                 style={styles.container} 
                 showsVerticalScrollIndicator={false} 
@@ -192,14 +192,15 @@ export default function ActivityDetailScreen() {
             >
                 {/* Hero Header - White Card with Shadow */}
                 <View style={[styles.heroHeader, {
+                    backgroundColor: theme.surface,
                     shadowColor: domainColor,
                     shadowOffset: { width: 0, height: 12 },
                     shadowOpacity: 0.15,
                     shadowRadius: 32,
                     elevation: 10,
                 }]}>
-                    <TouchableOpacity style={styles.backButtonFloating} onPress={() => router.back()}>
-                        <ChevronLeft color="#1A1A1A" size={28} />
+                    <TouchableOpacity style={[styles.backButtonFloating, { backgroundColor: theme.surfaceAlt }]} onPress={() => router.back()}>
+                        <ChevronLeft color={theme.text} size={28} />
                     </TouchableOpacity>
 
                     {/* Massive Immersive Emoji Container */}
@@ -210,26 +211,26 @@ export default function ActivityDetailScreen() {
                         <BambiniText style={styles.immersiveEmoji}>{emoji}</BambiniText>
                     </View>
 
-                    <BambiniText variant="h1" weight="bold" style={{ fontSize: 28, color: '#1A1A1A', textAlign: 'center', marginTop: 16 }}>
+                    <BambiniText variant="h1" weight="bold" style={{ fontSize: 28, color: theme.text, textAlign: 'center', marginTop: 16 }}>
                         {activity.title}
                     </BambiniText>
 
                     <View style={styles.metaRow}>
-                        <View style={[styles.domainBadgeHeader, { borderColor: domainColor, borderWidth: 1, backgroundColor: '#FFFFFF' }]}>
+                        <View style={[styles.domainBadgeHeader, { borderColor: domainColor, borderWidth: 1, backgroundColor: theme.surface }]}>
                             <BambiniText variant="caption" weight="bold" color={domainColor}>
                                 {activity.domain}
                             </BambiniText>
                         </View>
                         {activity.estimated_duration_minutes && (
-                            <View style={[styles.metaPill, { backgroundColor: '#F0F0F0' }]}>
-                                <Clock color="#8E8E93" size={14} />
-                                <BambiniText variant="caption" weight="bold" color="#8E8E93" style={{ marginLeft: 4 }}>
+                            <View style={[styles.metaPill, { backgroundColor: theme.surfaceAlt }]}>
+                                <Clock color={theme.textSecondary} size={14} />
+                                <BambiniText variant="caption" weight="bold" color={theme.textSecondary} style={{ marginLeft: 4 }}>
                                     {activity.estimated_duration_minutes} min
                                 </BambiniText>
                             </View>
                         )}
                         {completed && (
-                            <View style={[styles.metaPill, { backgroundColor: '#E8F5E9' }]}>
+                            <View style={[styles.metaPill, { backgroundColor: withAlpha('#4CAF50', 0.16) }]}>
                                 <CheckCircle2 color="#4CAF50" size={14} />
                                 <BambiniText variant="caption" weight="bold" color="#4CAF50" style={{ marginLeft: 4 }}>
                                     Done
@@ -243,7 +244,7 @@ export default function ActivityDetailScreen() {
                 <View style={styles.bodyContainer}>
 
                     {/* Description */}
-                    <BambiniText variant="body" color="#555555" style={styles.description}>
+                    <BambiniText variant="body" color={theme.textSecondary} style={styles.description}>
                         {activity.description}
                     </BambiniText>
 
@@ -259,10 +260,10 @@ export default function ActivityDetailScreen() {
                                     The Why
                                 </BambiniText>
                             </View>
-                            <BambiniText variant="body" color="#1A1A1A" weight="bold" style={{ marginTop: 12, fontSize: 17 }}>
+                            <BambiniText variant="body" color={theme.text} weight="bold" style={{ marginTop: 12, fontSize: 17 }}>
                                 Targeting: {activity.target_milestone}
                             </BambiniText>
-                            <BambiniText variant="body" color="#555555" style={{ marginTop: 8, lineHeight: 22 }}>
+                            <BambiniText variant="body" color={theme.textSecondary} style={{ marginTop: 8, lineHeight: 22 }}>
                                 {activity.extended_description || `This activity was specifically selected by our specialists to help your child practice and master this key developmental milestone.`}
                             </BambiniText>
                         </BambiniCard>
@@ -271,16 +272,16 @@ export default function ActivityDetailScreen() {
                     {/* Extended Description (Legacy fallback) */}
                     {activity.extended_description && !activity.target_milestone && (
                         <BambiniCard
-                            style={[styles.extendedDescCard, { borderColor: domainColor + '30', borderWidth: 1 }]}
+                            style={[styles.extendedDescCard, { backgroundColor: theme.surface, borderColor: domainColor + '30', borderWidth: 1 }]}
                             variant="flat"
                         >
                             <View style={styles.extendedDescHeader}>
                                 <Sparkles color={domainColor} size={20} />
-                                <BambiniText variant="h3" weight="bold" color="#1A1A1A" style={{ marginLeft: 8 }}>
+                                <BambiniText variant="h3" weight="bold" color={theme.text} style={{ marginLeft: 8 }}>
                                     Why this matters
                                 </BambiniText>
                             </View>
-                            <BambiniText variant="body" color="#555555" style={{ lineHeight: 24, marginTop: 10 }}>
+                            <BambiniText variant="body" color={theme.textSecondary} style={{ lineHeight: 24, marginTop: 10 }}>
                                 {activity.extended_description}
                             </BambiniText>
                         </BambiniCard>
@@ -293,23 +294,23 @@ export default function ActivityDetailScreen() {
                                 <View style={[styles.iconHighlight, { backgroundColor: domainColor + '15' }]}>
                                     <BookOpen color={domainColor} size={22} />
                                 </View>
-                                <BambiniText variant="h2" weight="bold" color="#1A1A1A" style={{ marginLeft: 12 }}>
+                                <BambiniText variant="h2" weight="bold" color={theme.text} style={{ marginLeft: 12 }}>
                                     How to play
                                 </BambiniText>
                             </View>
 
-                            <BambiniCard variant="elevated" style={styles.stepsCard}>
+                            <BambiniCard variant="elevated" style={[styles.stepsCard, { backgroundColor: theme.surface }]}>
                                 {instructions.map((step: string, index: number) => (
                                     <View key={index} style={[
                                         styles.instructionStep,
-                                        index !== instructions.length - 1 && styles.stepDivider
+                                        index !== instructions.length - 1 && [styles.stepDivider, { borderBottomColor: theme.border }]
                                     ]}>
                                         <View style={[styles.stepNumber, { backgroundColor: domainColor }]}>
                                             <BambiniText variant="caption" weight="bold" color="#FFFFFF">
                                                 {index + 1}
                                             </BambiniText>
                                         </View>
-                                        <BambiniText variant="body" color="#333333" style={styles.stepText}>
+                                        <BambiniText variant="body" color={theme.text} style={styles.stepText}>
                                             {step}
                                         </BambiniText>
                                     </View>
@@ -321,13 +322,13 @@ export default function ActivityDetailScreen() {
                     {/* Materials */}
                     {materials.length > 0 && (
                         <View style={styles.sectionBlock}>
-                            <BambiniText variant="h3" weight="bold" color="#1A1A1A" style={{ marginBottom: 12 }}>
+                            <BambiniText variant="h3" weight="bold" color={theme.text} style={{ marginBottom: 12 }}>
                                 You'll need
                             </BambiniText>
                             <View style={styles.materialsContainer}>
                                 {materials.map((mat: string, idx: number) => (
-                                    <View key={idx} style={[styles.materialPill, { borderColor: theme.border }]}>
-                                        <BambiniText variant="body" color="#333333">{mat}</BambiniText>
+                                    <View key={idx} style={[styles.materialPill, { borderColor: theme.border, backgroundColor: theme.surface }]}>
+                                        <BambiniText variant="body" color={theme.text}>{mat}</BambiniText>
                                     </View>
                                 ))}
                             </View>
@@ -344,8 +345,8 @@ export default function ActivityDetailScreen() {
                                     <ShoppingBag size={20} color="#FFF" />
                                 </View>
                                 <View style={{ flex: 1, marginLeft: 12 }}>
-                                    <BambiniText variant="h3" style={{ fontSize: 16 }}>Need these items?</BambiniText>
-                                    <BambiniText variant="caption" color="#666">Shop the curated material kit for this age group.</BambiniText>
+                                    <BambiniText variant="h3" color={theme.text} style={{ fontSize: 16 }}>Need these items?</BambiniText>
+                                    <BambiniText variant="caption" color={theme.textSecondary}>Shop the curated material kit for this age group.</BambiniText>
                                 </View>
                                 <ChevronLeft size={20} color={domainColor} style={{ transform: [{ rotate: '180deg' }] }} />
                             </TouchableOpacity>
@@ -355,14 +356,14 @@ export default function ActivityDetailScreen() {
                     {/* Tips */}
                     {tips.length > 0 && (
                         <View style={styles.sectionBlock}>
-                            <BambiniText variant="h3" weight="bold" color="#1A1A1A" style={{ marginBottom: 16 }}>
+                            <BambiniText variant="h3" weight="bold" color={theme.text} style={{ marginBottom: 16 }}>
                                 💡 Helpful Tips
                             </BambiniText>
-                            <View style={styles.tipsContainer}>
+                            <View style={[styles.tipsContainer, { backgroundColor: theme.surface }]}>
                                 {tips.map((tip: string, idx: number) => (
                                     <View key={idx} style={styles.tipRow}>
                                         <View style={[styles.tipDot, { backgroundColor: domainColor }]} />
-                                        <BambiniText variant="body" color="#555555" style={{ flex: 1, lineHeight: 22 }}>
+                                        <BambiniText variant="body" color={theme.textSecondary} style={{ flex: 1, lineHeight: 22 }}>
                                             {tip}
                                         </BambiniText>
                                     </View>

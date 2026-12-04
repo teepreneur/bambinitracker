@@ -5,19 +5,23 @@ import { ChildAvatar } from '@/components/design-system/ChildAvatar';
 import { useColorScheme } from '@/components/useColorScheme';
 import Colors from '@/constants/Colors';
 import { useActivitiesLibrary, useChildActivities, useChildren } from '@/hooks/useData';
+import { useRefresh } from '@/hooks/useRefresh';
 import { getAgeInMonths } from '@/utils/childAge';
 import { DOMAINS, getActivityEmoji, getDomainColor } from '@/utils/ui';
 import * as Haptics from 'expo-haptics';
 import { useRouter } from 'expo-router';
 import { Search } from 'lucide-react-native';
 import React, { useMemo, useState } from 'react';
-import { ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native';
+import { RefreshControl, ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 export default function ActivitiesScreen() {
+    const insets = useSafeAreaInsets();
     const colorScheme = useColorScheme();
     const theme = Colors[colorScheme === 'dark' ? 'dark' : 'light'];
     const router = useRouter();
+    const { refreshing, onRefresh } = useRefresh();
 
     const { data: activities = [], isLoading } = useActivitiesLibrary();
     const { data: children, isLoading: loadingChildren } = useChildren();
@@ -79,15 +83,15 @@ export default function ActivitiesScreen() {
     }, [activities, recommendedActivities, searchQuery, selectedDomain]);
 
     return (
-        <GestureHandlerRootView style={{ flex: 1, backgroundColor: '#f9f5ea' }}>
+        <GestureHandlerRootView style={{ flex: 1, backgroundColor: theme.background }}>
             {/* Sticky Header with Search */}
-            <View style={[styles.header, { backgroundColor: '#f9f5ea' }]}>
+            <View style={[styles.header, { backgroundColor: theme.background, paddingTop: insets.top + 12 }]}>
                 <BambiniText variant="h1" weight="bold" style={styles.title}>Discover</BambiniText>
                 <BambiniText variant="body" color={theme.textSecondary} style={styles.subtitle}>
                     Explore developmental activities
                 </BambiniText>
 
-                <View style={[styles.searchContainer, { backgroundColor: '#FFFFFF', borderColor: theme.border }]}>
+                <View style={[styles.searchContainer, { backgroundColor: theme.surface, borderColor: theme.border }]}>
                     <Search color={theme.textSecondary} size={20} style={styles.searchIcon} />
                     <TextInput
                         style={[styles.searchInput, { color: theme.text }]}
@@ -103,6 +107,9 @@ export default function ActivitiesScreen() {
                 style={styles.container}
                 showsVerticalScrollIndicator={false}
                 contentContainerStyle={{ paddingBottom: 100 }}
+                refreshControl={
+                    <RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={theme.tint} colors={[theme.tint]} />
+                }
             >
                 {/* 0. Children Selector */}
                 {children && children.length > 1 && (
@@ -207,7 +214,7 @@ export default function ActivitiesScreen() {
                 )}
 
                 {/* Main Filter Pills Header for Browse Collection */}
-                <View style={{ backgroundColor: '#f9f5ea', paddingBottom: 16, paddingTop: 10 }}>
+                <View style={{ backgroundColor: theme.background, paddingBottom: 16, paddingTop: 10 }}>
                     <View style={{ paddingHorizontal: 20, marginBottom: 12 }}>
                         <BambiniText variant="h3" weight="bold" color={theme.text}>
                             Browse Collection
@@ -221,7 +228,7 @@ export default function ActivitiesScreen() {
                         <TouchableOpacity
                             style={[
                                 styles.pill,
-                                selectedDomain === 'All' ? { backgroundColor: theme.primary, borderColor: theme.primary } : { backgroundColor: '#FFFFFF', borderColor: theme.border }
+                                selectedDomain === 'All' ? { backgroundColor: theme.primary, borderColor: theme.primary } : { backgroundColor: theme.surface, borderColor: theme.border }
                             ]}
                             onPress={() => {
                                 Haptics.selectionAsync();
@@ -243,7 +250,7 @@ export default function ActivitiesScreen() {
                                         styles.pill,
                                         isSelected
                                             ? { backgroundColor: domainColor, borderColor: domainColor }
-                                            : { backgroundColor: '#FFFFFF', borderColor: theme.border }
+                                            : { backgroundColor: theme.surface, borderColor: theme.border }
                                     ]}
                                     onPress={() => {
                                         Haptics.selectionAsync();
@@ -297,8 +304,8 @@ export default function ActivitiesScreen() {
                                         style={[
                                             styles.activityCard,
                                             {
-                                                backgroundColor: '#FFFFFF',
-                                                borderColor: 'rgba(0,0,0,0.05)', // Softer subtle border
+                                                backgroundColor: theme.surface,
+                                                borderColor: theme.border, // Softer subtle border
                                                 borderWidth: 1.5,
                                                 shadowColor: '#000', // Classic subtle shadow instead of bright colored shadow
                                                 shadowOffset: { width: 0, height: 4 },

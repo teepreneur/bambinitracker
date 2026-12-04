@@ -54,7 +54,7 @@ export function TimelineTab({ childId, childName, theme }: TimelineTabProps) {
     if (!observations || observations.length === 0) {
         return (
             <View style={styles.emptyContainer}>
-                <View style={styles.cameraIconBg}>
+                <View style={[styles.cameraIconBg, { backgroundColor: theme.surfaceAlt }]}>
                     <Camera size={40} color={theme.primary} />
                 </View>
                 <BambiniText variant="h2" weight="bold" style={{ textAlign: 'center', marginBottom: 8 }}>
@@ -70,9 +70,9 @@ export function TimelineTab({ childId, childName, theme }: TimelineTabProps) {
     return (
         <View style={styles.container}>
             {Object.entries(groupedObservations).map(([dateLabel, obsList]) => (
-                <View key={dateLabel} style={styles.dateGroup}>
+                <View key={dateLabel} style={[styles.dateGroup, { borderLeftColor: theme.border }]}>
                     <View style={styles.dateHeader}>
-                        <View style={styles.dateDot} />
+                        <View style={[styles.dateDot, { backgroundColor: theme.tint, borderColor: theme.surface }]} />
                         <BambiniText variant="caption" weight="bold" color={theme.textSecondary} style={styles.dateText}>
                             {dateLabel}
                         </BambiniText>
@@ -86,7 +86,7 @@ export function TimelineTab({ childId, childName, theme }: TimelineTabProps) {
 
                         return (
                             <View key={obs.id} style={styles.scrapbookCardContainer}>
-                                <TouchableOpacity activeOpacity={0.9} style={[styles.scrapbookCard, { borderColor: theme.border }]}>
+                                <TouchableOpacity activeOpacity={0.9} style={[styles.scrapbookCard, { borderColor: theme.border, backgroundColor: theme.surface }]}>
                                     {hasImage ? (
                                         <View style={styles.imageHeader}>
                                             <ObservationImage path={obs.media_urls[0]} style={styles.observationImage} />
@@ -122,7 +122,7 @@ export function TimelineTab({ childId, childName, theme }: TimelineTabProps) {
                                             </BambiniText>
                                         )}
 
-                                        <View style={styles.cardFooter}>
+                                        <View style={[styles.cardFooter, { borderTopColor: theme.border }]}>
                                             <View style={styles.footerItem}>
                                                 <Heart size={14} color="#EC4899" />
                                                 <BambiniText variant="caption" weight="bold" color="#EC4899" style={{ marginLeft: 4 }}>
@@ -130,8 +130,8 @@ export function TimelineTab({ childId, childName, theme }: TimelineTabProps) {
                                                 </BambiniText>
                                             </View>
                                             <View style={styles.footerItem}>
-                                                <MapPin size={14} color={theme.textTertiary} />
-                                                <BambiniText variant="caption" color={theme.textTertiary} style={{ marginLeft: 4 }}>
+                                                <MapPin size={14} color={theme.textSecondary} />
+                                                <BambiniText variant="caption" color={theme.textSecondary} style={{ marginLeft: 4 }}>
                                                     Home
                                                 </BambiniText>
                                             </View>

@@ -5,10 +5,11 @@ import { ChildAvatar } from '@/components/design-system/ChildAvatar';
 import { useColorScheme } from '@/components/useColorScheme';
 import Colors from '@/constants/Colors';
 import { useChildActivities, useChildren, useGrowthMeasurements, useNewbornTips, useProfile, useSyncDailyActivities, useUserObservations } from '@/hooks/useData';
+import { useRefresh } from '@/hooks/useRefresh';
 import { isNewborn as checkIsNewborn, getAgeBreakdown, getChildAgeLabel, getStageLabel } from '@/utils/childAge';
-import { getActivityEmoji, getDomainColor, getDynamicGreeting } from '@/utils/ui';
+import { getActivityEmoji, getDomainColor, getDynamicGreeting, withAlpha } from '@/utils/ui';
 import { calculateStreak } from '@/utils/gamification';
-import { useRouter } from 'expo-router';
+import { useLocalSearchParams, useRouter } from 'expo-router';
 import {
   Baby,
   Calendar,
@@ -27,7 +28,7 @@ import {
   Trophy,
 } from 'lucide-react-native';
 import React, { useEffect, useMemo, useState } from 'react';
-import { Alert, AppState, AppStateStatus, Platform, ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { Alert, AppState, AppStateStatus, Platform, RefreshControl, ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import Svg, { Circle } from 'react-native-svg';
@@ -37,9 +38,12 @@ export default function HomeScreen() {
   const colorScheme = useColorScheme();
   const theme = Colors[colorScheme === 'dark' ? 'dark' : 'light'];
   const router = useRouter();
+  const { addedChildId } = useLocalSearchParams<{ addedChildId?: string }>();
+  const { refreshing, onRefresh } = useRefresh();
 
   // --- State ---
   const [selectedChildId, setSelectedChildId] = useState<string | null>(null);
+  const handledAddedChildRef = React.useRef<string | null>(null);
   const [showCompletedList, setShowCompletedList] = useState(false);
   const [currentDate, setCurrentDate] = useState(() => new Date().toISOString().split('T')[0]);
 
@@ -57,10 +61,24 @@ export default function HomeScreen() {
 
   // --- Effects ---
   useEffect(() => {
-    if (children.length > 0 && !selectedChildId) {
+    if (children.length === 0) return;
+
+    // Select a newly added child once, as passed back from the add-child screen.
+    if (
+      addedChildId &&
+      handledAddedChildRef.current !== addedChildId &&
+      children.some(c => c.id === addedChildId)
+    ) {
+      handledAddedChildRef.current = addedChildId;
+      setSelectedChildId(addedChildId);
+      return;
+    }
+
+    // Fall back to the first child if the selection is missing (e.g. after delete).
+    if (!children.some(c => c.id === selectedChildId)) {
       setSelectedChildId(children[0].id);
     }
-  }, [children, selectedChildId]);
+  }, [children, selectedChildId, addedChildId]);
 
   // Reset completion toggle when child changes
   useEffect(() => {
@@ -130,6 +148,12 @@ export default function HomeScreen() {
     }
   }, [selectedChild?.id, ageDays, loadingActivities, todayActivities.length, currentDate]);
 
+  const retrySync = () => {
+    if (!selectedChild?.id || ageDays === undefined) return;
+    syncKeyRef.current = null;
+    syncDaily.mutate({ childId: selectedChild.id, ageDays, currentDate });
+  };
+
   const { data: growthMeasurements = [] } = useGrowthMeasurements(selectedChild?.id);
   const latestGrowth = growthMeasurements[growthMeasurements.length - 1];
 
@@ -150,11 +174,14 @@ export default function HomeScreen() {
   const { data: tips = [] } = useNewbornTips(ageDays);
 
   return (
-    <GestureHandlerRootView style={{ flex: 1, backgroundColor: '#f9f5ea' }}>
+    <GestureHandlerRootView style={{ flex: 1, backgroundColor: theme.background }}>
       <ScrollView
         style={styles.container}
         showsVerticalScrollIndicator={false}
         contentContainerStyle={{ paddingBottom: 100 }}
+        refreshControl={
+          <RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={theme.tint} colors={[theme.tint]} />
+        }
       >
         {/* Top Header */}
         <View style={[styles.header, { marginTop: Math.max(insets.top, 20) + 10 }]}>
@@ -246,10 +273,10 @@ export default function HomeScreen() {
 
             {/* Stage Card */}
             {selectedChild && (
-              <BambiniCard style={[styles.stageCard, { backgroundColor: isNewborn ? '#EC4899' : '#26B8B8', borderRadius: 24, padding: 20 }]} variant="elevated">
+              <BambiniCard style={[styles.stageCard, { backgroundColor: isNewborn ? '#EC4899' : theme.primaryDeep, borderRadius: 24, padding: 20 }]} variant="elevated">
                 <View style={styles.stageContent}>
                   <View style={{ flex: 1 }}>
-                    <BambiniText variant="h2" color="#FFFFFF" weight="bold" style={{ fontSize: 22, marginBottom: 2 }}>
+                    <BambiniText variant="h2" color="#FFFFFF" weight="bold" style={{ fontSize: 22, marginBottom: 2, textShadowColor: 'rgba(0,0,0,0.28)', textShadowOffset: { width: 0, height: 1 }, textShadowRadius: 3 }}>
                       {selectedChild.name}
                     </BambiniText>
                     <BambiniText variant="caption" color="rgba(255,255,255,0.8)" weight="medium">
@@ -356,7 +383,7 @@ export default function HomeScreen() {
                       style={[
                         styles.tipCard,
                         {
-                          backgroundColor: '#FFFFFF',
+                          backgroundColor: theme.surface,
                           borderColor: tip.color + '40',
                           borderWidth: 1.5,
                           shadowColor: tip.color,
@@ -368,11 +395,11 @@ export default function HomeScreen() {
                       ]}
                       variant="elevated"
                     >
-                      <View style={[styles.tipIconContainer, { backgroundColor: tip.bg_color || tip.bgColor || '#F4EBf7' }]}>
+                      <View style={[styles.tipIconContainer, { backgroundColor: tip.bg_color || tip.bgColor || theme.surfaceAlt }]}>
                         <BambiniText style={{ fontSize: 24 }}>{tip.icon}</BambiniText>
                       </View>
                       <BambiniText variant="h2" weight="bold" color={tip.color} style={{ marginTop: 16 }}>{tip.title}</BambiniText>
-                      <BambiniText variant="body" color="#4A4A4A" style={{ marginTop: 6, lineHeight: 22 }}>
+                      <BambiniText variant="body" color={theme.textSecondary} style={{ marginTop: 6, lineHeight: 22 }}>
                         {tip.content}
                       </BambiniText>
                     </BambiniCard>
@@ -389,50 +416,68 @@ export default function HomeScreen() {
 
             {loadingActivities ? (
               <View style={{ paddingHorizontal: 0 }}>
-                <BambiniSkeleton width="100%" height={100} borderRadius={20} style={{ marginBottom: 12 }} />
-                <BambiniSkeleton width="100%" height={100} borderRadius={20} style={{ marginBottom: 12 }} />
-                <BambiniSkeleton width="100%" height={100} borderRadius={20} style={{ marginBottom: 12 }} />
+                {[1, 2, 3, 4, 5].map(i => (
+                  <BambiniSkeleton key={i} width="100%" height={100} borderRadius={20} style={{ marginBottom: 12 }} />
+                ))}
               </View>
             ) : (
               <View>
                     <View style={styles.summaryStatsRow}>
-                      <View style={[styles.statCard, { backgroundColor: '#FFF7ED' }]}>
-                        <View style={[styles.statIconBox, { backgroundColor: '#FFEDD5' }]}>
+                      <View style={[styles.statCard, { backgroundColor: withAlpha('#F97316', 0.14) }]}>
+                        <View style={[styles.statIconBox, { backgroundColor: withAlpha('#F97316', 0.18) }]}>
                           <Trophy color="#F97316" size={18} />
                         </View>
                         <View>
-                          <BambiniText variant="caption" weight="bold" color="#9A3412">Today's Goal</BambiniText>
-                          <BambiniText variant="h3" weight="bold" color="#1A1A1A">{completedCount}/5 Acts</BambiniText>
+                          <BambiniText variant="caption" weight="bold" color={colorScheme === 'dark' ? '#FDBA74' : '#9A3412'}>Today's Goal</BambiniText>
+                          <BambiniText variant="h3" weight="bold" color={theme.text}>{completedCount}/5 Acts</BambiniText>
                         </View>
                       </View>
 
-                      <View style={[styles.statCard, { backgroundColor: '#F0FDF4' }]}>
-                        <View style={[styles.statIconBox, { backgroundColor: '#DCFCE7' }]}>
+                      <View style={[styles.statCard, { backgroundColor: withAlpha('#22C55E', 0.14) }]}>
+                        <View style={[styles.statIconBox, { backgroundColor: withAlpha('#22C55E', 0.18) }]}>
                           <Sparkles color="#22C55E" size={18} />
                         </View>
                         <View>
-                          <BambiniText variant="caption" weight="bold" color="#166534">Daily Streak</BambiniText>
-                          <BambiniText variant="h3" weight="bold" color="#1A1A1A">{currentStreak} {currentStreak === 1 ? 'Day' : 'Days'} 🔥</BambiniText>
+                          <BambiniText variant="caption" weight="bold" color={colorScheme === 'dark' ? '#86EFAC' : '#166534'}>Daily Streak</BambiniText>
+                          <BambiniText variant="h3" weight="bold" color={theme.text}>{currentStreak} {currentStreak === 1 ? 'Day' : 'Days'} 🔥</BambiniText>
                         </View>
                       </View>
                     </View>
 
-                {todayActivities.length === 0 ? (
-                  <View style={styles.emptyState}>
-                    <Palette color={theme.tabIconDefault} size={64} style={{ opacity: 0.3 }} />
-                    <BambiniText variant="body" color={theme.textSecondary} style={{ textAlign: 'center', marginTop: 16 }}>
-                      No activities generated yet.
-                    </BambiniText>
+                {/* While Gemini generates the first set, show the five cards that are coming. */}
+                {syncDaily.isPending && todayActivities.length === 0 && (
+                  <View style={{ paddingHorizontal: 0, marginTop: 20 }}>
+                    {[1, 2, 3, 4, 5].map(i => (
+                      <BambiniSkeleton key={i} width="100%" height={100} borderRadius={20} style={{ marginBottom: 12 }} />
+                    ))}
                   </View>
-                ) : allActivitiesDone && !showCompletedList ? (
-                  <View style={[styles.allDoneCard, { borderColor: '#8DC63F' }]}>
-                    <View style={styles.allDoneIconContainer}>
+                )}
+
+                {syncDaily.isError && (
+                  <View style={[styles.emptyState, { borderColor: theme.border, backgroundColor: theme.surface }]}>
+                    <BambiniText variant="body" color={theme.textSecondary} style={{ textAlign: 'center' }}>
+                      Couldn't generate today's activities. Please try again.
+                    </BambiniText>
+                    <TouchableOpacity
+                      onPress={retrySync}
+                      activeOpacity={0.8}
+                      style={{ marginTop: 16, paddingHorizontal: 24, paddingVertical: 10, borderRadius: 20, backgroundColor: theme.tint }}
+                    >
+                      <BambiniText variant="body" weight="bold" color="#FFFFFF">Try again</BambiniText>
+                    </TouchableOpacity>
+                  </View>
+                )}
+
+                {todayActivities.length > 0 ? (
+                  allActivitiesDone && !showCompletedList ? (
+                  <View style={[styles.allDoneCard, { borderColor: theme.success, backgroundColor: withAlpha(theme.success, 0.10) }]}>
+                    <View style={[styles.allDoneIconContainer, { backgroundColor: theme.surfaceAlt, borderColor: theme.surface }]}>
                       <Text style={{ fontSize: 54, includeFontPadding: false }}>🎉</Text>
                     </View>
-                    <BambiniText variant="h2" weight="bold" color="#2E7D32" style={{ textAlign: 'center', marginTop: 16 }}>
+                    <BambiniText variant="h2" weight="bold" color={colorScheme === 'dark' ? '#86EFAC' : '#2E7D32'} style={{ textAlign: 'center', marginTop: 16 }}>
                       All caught up for today!
                     </BambiniText>
-                    <BambiniText variant="body" color="#4CAF50" style={{ textAlign: 'center', marginTop: 8, marginBottom: 24, paddingHorizontal: 12, lineHeight: 22 }}>
+                    <BambiniText variant="body" color={colorScheme === 'dark' ? '#B7D9B0' : '#4CAF50'} style={{ textAlign: 'center', marginTop: 8, marginBottom: 24, paddingHorizontal: 12, lineHeight: 22 }}>
                       You've completed all activities for {selectedChild?.name}. Thank you for intentionally nurturing their growth today!
                     </BambiniText>
                     <TouchableOpacity
@@ -465,10 +510,10 @@ export default function HomeScreen() {
                           style={[
                             styles.activityCard,
                             {
-                              backgroundColor: isComplete ? '#F0F0F0' : bgColor,
-                              borderColor: isComplete ? '#E0E0E0' : dColor + '30',
+                              backgroundColor: isComplete ? theme.surfaceAlt : bgColor,
+                              borderColor: isComplete ? theme.border : dColor + '30',
                               borderLeftWidth: 4,
-                              borderLeftColor: isComplete ? '#8DC63F' : dColor,
+                              borderLeftColor: isComplete ? theme.success : dColor,
                             }
                           ]}
                           onPress={() => router.push({
@@ -481,7 +526,7 @@ export default function HomeScreen() {
                             {/* Large Emoji Bubble */}
                             <View style={[
                               styles.emojiCircle,
-                              { backgroundColor: isComplete ? '#E8F5E9' : dColor + '20' }
+                              { backgroundColor: isComplete ? withAlpha(theme.success, 0.16) : dColor + '20' }
                             ]}>
                               {isComplete ? (
                                 <CheckCircle2 color="#4CAF50" size={22} />
@@ -508,7 +553,7 @@ export default function HomeScreen() {
                                 <BambiniText
                                     variant="body"
                                     weight="bold"
-                                    color={isComplete ? '#9E9E9E' : '#1A1A1A'}
+                                    color={isComplete ? theme.textSecondary : theme.text}
                                     style={[
                                         { fontSize: 16, lineHeight: 22 },
                                         isComplete && { textDecorationLine: 'line-through' }
@@ -520,23 +565,23 @@ export default function HomeScreen() {
 
                               {/* Domain + Time Pills */}
                               <View style={styles.cardPillRow}>
-                                <View style={[styles.domainPill, { backgroundColor: isComplete ? '#E0E0E0' : dColor + '18' }]}>
-                                  <View style={[styles.tinyDot, { backgroundColor: isComplete ? '#9E9E9E' : dColor }]} />
+                                <View style={[styles.domainPill, { backgroundColor: isComplete ? theme.surfaceAlt : dColor + '18' }]}>
+                                  <View style={[styles.tinyDot, { backgroundColor: isComplete ? theme.textSecondary : dColor }]} />
                                   <BambiniText
                                     variant="caption"
                                     weight="bold"
-                                    color={isComplete ? '#9E9E9E' : dColor}
+                                    color={isComplete ? theme.textSecondary : dColor}
                                     style={{ fontSize: 11 }}
                                   >
                                     {activity.domain}
                                   </BambiniText>
                                 </View>
-                                <View style={[styles.timePill, { backgroundColor: isComplete ? '#E0E0E0' : '#FFF8E1' }]}>
+                                <View style={[styles.timePill, { backgroundColor: isComplete ? theme.surfaceAlt : withAlpha(theme.secondary, 0.16) }]}>
                                   <BambiniText style={{ fontSize: 10 }}>⏱</BambiniText>
                                   <BambiniText
                                     variant="caption"
                                     weight="medium"
-                                    color={isComplete ? '#9E9E9E' : '#F5A623'}
+                                    color={isComplete ? theme.textSecondary : theme.secondary}
                                     style={{ fontSize: 11, marginLeft: 3 }}
                                   >
                                     {activity.estimated_duration_minutes || 10} min
@@ -556,7 +601,15 @@ export default function HomeScreen() {
                       );
                     })}
                   </>
-                )}
+                )
+              ) : !syncDaily.isPending && !syncDaily.isError ? (
+                <View style={styles.emptyState}>
+                  <Palette color={theme.tabIconDefault} size={64} style={{ opacity: 0.3 }} />
+                  <BambiniText variant="body" color={theme.textSecondary} style={{ textAlign: 'center', marginTop: 16 }}>
+                    No activities generated yet.
+                  </BambiniText>
+                </View>
+              ) : null}
               </View>
             )}
           </>
@@ -693,6 +746,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     gap: 12,
     marginTop: 16,
+    marginBottom: 20,
   },
   statCard: {
     flex: 1,

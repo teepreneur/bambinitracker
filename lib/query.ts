@@ -28,6 +28,14 @@ export async function clearAppCache() {
         await queryClient.cancelQueries();
         queryClient.clear();
         await asyncStoragePersister.removeClient();
+
+        // The AsyncStorage persister throttles writes by 1s. A write that
+        // started before clear() can land after removeClient() and restore
+        // the previous user's cache, so remove it once more after the
+        // throttle window has passed.
+        setTimeout(() => {
+            void asyncStoragePersister.removeClient();
+        }, 1500);
     } catch (e) {
         if (__DEV__) console.warn('[clearAppCache] Error clearing cache:', e);
     }

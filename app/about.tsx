@@ -1,4 +1,6 @@
 import { BambiniText } from '@/components/design-system/BambiniText';
+import { useColorScheme } from '@/components/useColorScheme';
+import Colors from '@/constants/Colors';
 import { useRouter } from 'expo-router';
 import { ChevronLeft, Heart, Star } from 'lucide-react-native';
 import React from 'react';
@@ -6,14 +8,15 @@ import { SafeAreaView, ScrollView, StyleSheet, TouchableOpacity, View } from 're
 
 export default function AboutScreen() {
     const router = useRouter();
+    const theme = Colors[useColorScheme() ?? 'light'];
 
     return (
-        <SafeAreaView style={{ flex: 1, backgroundColor: '#FDFBF2' }}>
+        <SafeAreaView style={{ flex: 1, backgroundColor: theme.background }}>
             <ScrollView contentContainerStyle={styles.container} showsVerticalScrollIndicator={false}>
                 {/* Header */}
                 <View style={styles.header}>
-                    <TouchableOpacity style={styles.backButton} onPress={() => router.back()}>
-                        <ChevronLeft color="#1A1A1A" size={28} />
+                    <TouchableOpacity style={[styles.backButton, { backgroundColor: theme.surface }]} onPress={() => router.back()}>
+                        <ChevronLeft color={theme.text} size={28} />
                     </TouchableOpacity>
                     <BambiniText variant="h2" weight="bold" style={{ fontSize: 20 }}>About Bambini</BambiniText>
                     <View style={{ width: 44 }} />
@@ -25,23 +28,23 @@ export default function AboutScreen() {
                         <View style={styles.iconPlaceholder}>
                             <Star color="#FFFFFF" size={48} fill="#FFFFFF" />
                         </View>
-                        <BambiniText variant="h1" color="#26B8B8" weight="bold" style={styles.appName}>
+                        <BambiniText variant="h1" color={theme.tint} weight="bold" style={styles.appName}>
                             Bambini Tracker
                         </BambiniText>
-                        <BambiniText variant="body" color="#8E8E93" style={styles.version}>
+                        <BambiniText variant="body" color={theme.textSecondary} style={styles.version}>
                             Version 1.0.0
                         </BambiniText>
                     </View>
 
-                    <View style={styles.missionCard}>
-                        <BambiniText variant="body" color="#4A4A4A" style={styles.missionText}>
+                    <View style={[styles.missionCard, { backgroundColor: theme.surface, borderColor: theme.border }]}>
+                        <BambiniText variant="body" color={theme.textSecondary} style={styles.missionText}>
                             Empowering parents and teachers to track early childhood development together.
                             We believe that every milestone matters, and capturing them should be simple, collaborative, and joyful.
                         </BambiniText>
                     </View>
 
                     <View style={styles.footer}>
-                        <BambiniText variant="caption" color="#A0A0A0" style={{ textAlign: 'center' }}>
+                        <BambiniText variant="caption" color={theme.textSecondary} style={{ textAlign: 'center' }}>
                             Designed with <Heart size={12} color="#EF476F" fill="#EF476F" /> for growing minds.
                         </BambiniText>
                     </View>

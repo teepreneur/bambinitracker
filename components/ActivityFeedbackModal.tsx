@@ -21,6 +21,7 @@ import {
     TouchableOpacity,
     View
 } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 interface ActivityFeedbackModalProps {
     visible: boolean;
@@ -41,6 +42,7 @@ const RATINGS = [
 export function ActivityFeedbackModal({ visible, childId, activityId, activityTitle, onClose, onSubmit, isSubmitting }: ActivityFeedbackModalProps) {
     const colorScheme = useColorScheme();
     const theme = Colors[colorScheme === 'dark' ? 'dark' : 'light'];
+    const insets = useSafeAreaInsets();
     const today = format(new Date(), 'yyyy-MM-dd');
     const { data: dailySummary } = useDailySummary(childId, today);
 
@@ -115,14 +117,14 @@ export function ActivityFeedbackModal({ visible, childId, activityId, activityTi
                 behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
                 style={styles.modalOverlay}
             >
-                <View style={[styles.modalContent, { backgroundColor: colorScheme === 'dark' ? '#1A1A1A' : '#f9f5ea' }]}>
-                    <View style={styles.dragHandle} />
+                <View style={[styles.modalContent, { backgroundColor: theme.surface }]}>
+                    <View style={[styles.dragHandle, { backgroundColor: theme.border }]} />
                     
                     {/* Header */}
                     <View style={styles.header}>
                         <BambiniText variant="h2" weight="bold">Activity Completed! 🎉</BambiniText>
-                        <TouchableOpacity onPress={onClose} style={styles.closeButton}>
-                            <X color="#666666" size={20} />
+                        <TouchableOpacity onPress={onClose} style={[styles.closeButton, { backgroundColor: theme.surfaceAlt }]}>
+                            <X color={theme.textSecondary} size={20} />
                         </TouchableOpacity>
                     </View>
 
@@ -144,7 +146,7 @@ export function ActivityFeedbackModal({ visible, childId, activityId, activityTi
                                         transform: [{ scale: 1.05 }],
                                     } : {
                                         borderColor: 'transparent',
-                                        backgroundColor: colorScheme === 'dark' ? '#222222' : '#FFFFFF',
+                                        backgroundColor: theme.surface,
                                         borderWidth: 2,
                                     }
                                 ]}
@@ -156,7 +158,7 @@ export function ActivityFeedbackModal({ visible, childId, activityId, activityTi
                                 <BambiniText
                                     variant="caption"
                                     weight="bold"
-                                    color={rating === r.value ? r.color : '#8E8E93'}
+                                    color={rating === r.value ? r.color : theme.textSecondary}
                                     style={{ marginTop: 8 }}
                                 >
                                     {r.label}
@@ -170,9 +172,9 @@ export function ActivityFeedbackModal({ visible, childId, activityId, activityTi
                         Add a note (optional)
                     </BambiniText>
                     <TextInput
-                        style={[styles.textInput, { borderColor: theme.border, color: theme.text }]}
+                        style={[styles.textInput, { borderColor: theme.border, backgroundColor: theme.surfaceAlt, color: theme.text }]}
                         placeholder="Did they enjoy it? What did you notice?"
-                        placeholderTextColor="#A0A0A0"
+                        placeholderTextColor={theme.textSecondary}
                         multiline
                         numberOfLines={4}
                         value={note}
@@ -194,9 +196,9 @@ export function ActivityFeedbackModal({ visible, childId, activityId, activityTi
                             </TouchableOpacity>
                         </View>
                     ) : (
-                        <TouchableOpacity style={[styles.photoButton, { borderColor: theme.border }]} onPress={handlePickImage}>
-                            <Camera color="#A0A0A0" size={24} />
-                            <BambiniText variant="body" color="#A0A0A0" style={{ marginLeft: 8 }}>
+                        <TouchableOpacity style={[styles.photoButton, { borderColor: theme.border, backgroundColor: theme.surface }]} onPress={handlePickImage}>
+                            <Camera color={theme.textSecondary} size={24} />
+                            <BambiniText variant="body" color={theme.textSecondary} style={{ marginLeft: 8 }}>
                                 Upload a photo
                             </BambiniText>
                         </TouchableOpacity>
@@ -208,7 +210,7 @@ export function ActivityFeedbackModal({ visible, childId, activityId, activityTi
                         onPress={handleSubmit}
                         loading={isSubmitting || isUploading}
                         disabled={isSubmitting || isUploading}
-                        style={{ marginTop: 32, marginBottom: Platform.OS === 'ios' ? 20 : 0 }}
+                        style={{ marginTop: 32, marginBottom: Math.max(insets.bottom, 16) }}
                         />
                 </View>
             </KeyboardAvoidingView>

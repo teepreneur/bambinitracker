@@ -4,6 +4,7 @@ import FontAwesome from '@expo/vector-icons/FontAwesome';
 import { useFonts } from 'expo-font';
 import { Stack } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
+import { StatusBar } from 'expo-status-bar';
 import React, { useEffect } from 'react';
 import 'react-native-reanimated';
 
@@ -60,11 +61,13 @@ export default function RootLayout() {
 
 import { supabase } from '@/lib/supabase';
 import { queryClient, asyncStoragePersister, clearAppCache } from '@/lib/query';
+import Colors from '@/constants/Colors';
 import { Session } from '@supabase/supabase-js';
 import { PersistQueryClientProvider } from '@tanstack/react-query-persist-client';
 
 function RootLayoutNav() {
   const colorScheme = useColorScheme();
+  const theme = Colors[colorScheme === 'dark' ? 'dark' : 'light'];
   const [session, setSession] = React.useState<Session | null>(null);
   const [initialized, setInitialized] = React.useState(false);
 
@@ -91,7 +94,8 @@ function RootLayoutNav() {
       client={queryClient}
       persistOptions={{ persister: asyncStoragePersister }}
     >
-      <Stack screenOptions={{ headerShown: false }}>
+      <StatusBar style="auto" />
+      <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: theme.background } }}>
         {!session ? (
           <Stack.Screen name="(auth)" />
         ) : (

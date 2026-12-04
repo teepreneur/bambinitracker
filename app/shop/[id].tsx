@@ -3,13 +3,15 @@ import { BambiniButton } from '@/components/design-system/BambiniButton';
 import { BambiniCard } from '@/components/design-system/BambiniCard';
 import { BambiniInput } from '@/components/design-system/BambiniInput';
 import { BambiniText } from '@/components/design-system/BambiniText';
+import { OptimizedImage } from '@/components/design-system/OptimizedImage';
 import { useColorScheme } from '@/components/useColorScheme';
 import Colors from '@/constants/Colors';
 import { useShopItems, useCreateOrder } from '@/hooks/useShop';
+import { withAlpha } from '@/utils/ui';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { Check, ChevronLeft, CreditCard, MapPin, ShoppingCart, Sparkles, Package } from 'lucide-react-native';
 import React, { useMemo, useState } from 'react';
-import { ActivityIndicator, Image, ScrollView, StyleSheet, TouchableOpacity, View, Modal } from 'react-native';
+import { ActivityIndicator, ScrollView, StyleSheet, TouchableOpacity, View, Modal } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { PaystackProvider, usePaystack } from 'react-native-paystack-webview';
 import Animated, { FadeInDown, FadeInRight, FadeInUp } from 'react-native-reanimated';
@@ -71,38 +73,38 @@ export default function CategoryDetailScreen() {
     }
 
     return (
-            <View style={[styles.container, { backgroundColor: '#f9f5ea' }]}>
+            <View style={[styles.container, { backgroundColor: theme.background }]}>
                 {/* Curved Header */}
-                <View style={[styles.headerContainer, { backgroundColor: '#f9f5ea' }]}>
-                    <View style={[styles.navHeader, { paddingTop: insets.top + 10 }]}>
+                <View style={[styles.headerContainer, { backgroundColor: theme.background }]}>
+                    <View style={[styles.navHeader, { paddingTop: insets.top + 10, height: insets.top + 70 }]}>
                         <TouchableOpacity 
                             onPress={() => router.back()} 
                             style={styles.backBtn}
                             hitSlop={{ top: 15, bottom: 15, left: 15, right: 15 }}
                         >
-                            <View style={styles.backBtnInner}>
-                                <ChevronLeft size={24} color="#1A1A1A" />
+                            <View style={[styles.backBtnInner, { backgroundColor: theme.surfaceAlt }]}>
+                                <ChevronLeft size={24} color={theme.text} />
                             </View>
                         </TouchableOpacity>
-                        <BambiniText variant="h3" style={styles.headerTitle}>
+                        <BambiniText variant="h3" numberOfLines={1} style={[styles.headerTitle, { color: theme.text }]}>
                             {name || 'Material Kit'}
                         </BambiniText>
                         <View style={{ width: 40 }} /> 
                     </View>
-                    <View style={styles.headerCurve} />
+                    <View style={[styles.headerCurve, { backgroundColor: theme.background }]} />
                 </View>
 
             <ScrollView contentContainerStyle={{ paddingBottom: 150 }} showsVerticalScrollIndicator={false}>
                 <View style={styles.content}>
                     <Animated.View entering={FadeInDown.delay(100).springify()}>
-                        <BambiniCard style={styles.specialistCard}>
+                        <BambiniCard style={[styles.specialistCard, { backgroundColor: theme.surface, borderColor: theme.border }]}>
                             <View style={styles.specialistRow}>
-                                <View style={styles.specialistIcon}>
+                                <View style={[styles.specialistIcon, { backgroundColor: theme.surfaceAlt }]}>
                                     <Sparkles size={20} color="#8B735B" />
                                 </View>
                                 <View style={{ flex: 1 }}>
-                                    <BambiniText variant="h3" style={{ fontSize: 14, color: '#1A1A1A' }}>Specialist Curation</BambiniText>
-                                    <BambiniText variant="caption" style={{ color: '#8B735B', lineHeight: 18 }}>
+                                    <BambiniText variant="h3" style={{ fontSize: 14, color: theme.text }}>Specialist Curation</BambiniText>
+                                    <BambiniText variant="caption" style={{ color: theme.textSecondary, lineHeight: 18 }}>
                                         These items are hand-selected to help your child master key developmental milestones for the {name}.
                                     </BambiniText>
                                 </View>
@@ -124,25 +126,25 @@ export default function CategoryDetailScreen() {
                                 >
                                     <BambiniCard style={[styles.itemCard, !isSelected && styles.itemCardDeselected, isSelected && { borderColor: theme.tint, borderWidth: 1 }]}>
                                         <View style={styles.itemRow}>
-                                            <View style={[styles.checkbox, isSelected && { backgroundColor: theme.tint, borderColor: theme.tint }]}>
+                                            <View style={[styles.checkbox, { borderColor: theme.border }, isSelected && { backgroundColor: theme.tint, borderColor: theme.tint }]}>
                                                 {isSelected && <Check size={14} color="#FFF" />}
                                             </View>
                                             
                                             <View style={styles.imageContainer}>
                                                 <ImageItem url={item.image_url} />
-                                                {!isSelected && <View style={styles.imageOverlay} />}
+                                                {!isSelected && <View style={[styles.imageOverlay, { backgroundColor: withAlpha(theme.background, 0.4) }]} />}
                                             </View>
                                             
                                             <View style={styles.itemInfo}>
-                                                <BambiniText variant="h3" style={[styles.itemName, !isSelected && { color: '#999' }]}>
+                                                <BambiniText variant="h3" style={[styles.itemName, { color: theme.text }, !isSelected && { color: theme.tabIconDefault }]}>
                                                     {item.name}
                                                 </BambiniText>
-                                                <BambiniText variant="caption" numberOfLines={2} style={{ color: isSelected ? '#666' : '#999', fontSize: 12 }}>
+                                                <BambiniText variant="caption" numberOfLines={2} style={{ color: isSelected ? theme.textSecondary : theme.tabIconDefault, fontSize: 12 }}>
                                                     {item.description}
                                                 </BambiniText>
                                             </View>
 
-                                            <BambiniText variant="h3" style={[styles.itemPrice, !isSelected && { color: '#CCC' }]}>
+                                            <BambiniText variant="h3" style={[styles.itemPrice, { color: theme.text }, !isSelected && { color: theme.tabIconDefault }]}>
                                                 ₵{item.price}
                                             </BambiniText>
                                         </View>
@@ -155,10 +157,10 @@ export default function CategoryDetailScreen() {
             </ScrollView>
 
             {/* Price & Action Footer */}
-            <View style={[styles.footer, { paddingBottom: insets.bottom + 10, borderTopColor: theme.tabIconDefault + '20' }]}>
+            <View style={[styles.footer, { backgroundColor: theme.background, paddingBottom: insets.bottom + 10, borderTopColor: theme.border }]}>
                 <View style={styles.priceRow}>
                     <View>
-                        <BambiniText variant="caption" style={{ color: theme.tabIconDefault }}>Total Amount</BambiniText>
+                        <BambiniText variant="caption" color={theme.textSecondary}>Total Amount</BambiniText>
                         <BambiniText variant="h1">₵{totalPrice.toFixed(2)}</BambiniText>
                     </View>
                     <BambiniButton 
@@ -172,18 +174,18 @@ export default function CategoryDetailScreen() {
 
             {/* Address & Payment Modal */}
             <Modal visible={showCheckout} animationType="slide" transparent={false}>
-                <View style={[styles.modalContainer, { backgroundColor: '#f9f5ea', paddingTop: insets.top }]}>
+                <View style={[styles.modalContainer, { backgroundColor: theme.background, paddingTop: insets.top }]}>
                     <View style={styles.modalHeader}>
                         <TouchableOpacity 
                             onPress={() => setShowCheckout(false)} 
                             style={styles.backBtn}
                             hitSlop={{ top: 15, bottom: 15, left: 15, right: 15 }}
                         >
-                            <View style={styles.backBtnInner}>
-                                <ChevronLeft size={24} color="#1A1A1A" />
+                            <View style={[styles.backBtnInner, { backgroundColor: theme.surfaceAlt }]}>
+                                <ChevronLeft size={24} color={theme.text} />
                             </View>
                         </TouchableOpacity>
-                        <BambiniText variant="h2" style={styles.headerTitle}>Checkout</BambiniText>
+                        <BambiniText variant="h2" style={[styles.headerTitle, { color: theme.text }]}>Checkout</BambiniText>
                     </View>
 
                     <KeyboardAvoidingView 
@@ -218,7 +220,7 @@ export default function CategoryDetailScreen() {
                                         <ShoppingCart size={20} color={theme.tint} />
                                         <BambiniText variant="h3">Order Summary</BambiniText>
                                     </View>
-                                    <BambiniCard style={styles.summaryCard}>
+                                    <BambiniCard style={[styles.summaryCard, { backgroundColor: theme.surface, borderColor: theme.border }]}>
                                         <View style={styles.summaryRow}>
                                             <View>
                                                 <BambiniText variant="h3" style={{ fontSize: 16 }}>{selectedIds.size} Items</BambiniText>
@@ -324,31 +326,23 @@ function CheckoutSection({
 
 function ImageItem({ url }: { url: string | null }) {
     const [error, setError] = useState(false);
-    const [loading, setLoading] = useState(true);
+    const theme = Colors[useColorScheme() ?? 'light'];
 
     if (!url || error) {
         return (
-            <View style={styles.fallbackIcon}>
-                <Package size={24} color="#D4DFE6" />
+            <View style={[styles.fallbackIcon, { backgroundColor: theme.surfaceAlt }]}>
+                <Package size={24} color={theme.tabIconDefault} />
             </View>
         );
     }
 
     return (
-        <View style={{ flex: 1 }}>
-            <Image 
-                source={{ uri: url }} 
-                style={styles.itemImage} 
-                onLoadStart={() => setLoading(true)}
-                onLoadEnd={() => setLoading(false)}
-                onError={() => setError(true)}
-            />
-            {loading && (
-                <View style={[styles.fallbackIcon, { backgroundColor: '#F5F7F8' }]}>
-                    <ActivityIndicator size="small" color="#2CC5BD" />
-                </View>
-            )}
-        </View>
+        <OptimizedImage
+            uri={url}
+            width={180}
+            style={styles.itemImage}
+            onError={() => setError(true)}
+        />
     );
 }
 
@@ -466,13 +460,13 @@ const styles = StyleSheet.create({
         overflow: 'hidden',
     },
     fallbackIcon: {
-        ...StyleSheet.absoluteFillObject,
+        ...StyleSheet.absoluteFill,
         backgroundColor: '#F9FAFB',
         justifyContent: 'center',
         alignItems: 'center',
     },
     imageOverlay: {
-        ...StyleSheet.absoluteFillObject,
+        ...StyleSheet.absoluteFill,
         backgroundColor: 'rgba(249,245,234,0.4)',
     },
     itemInfo: {

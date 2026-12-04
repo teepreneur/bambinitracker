@@ -1,0 +1,19 @@
+{
+  "skills": {
+    "expo-examples": {
+      "commit": "a857fb5364531d58c6e702b3398acfbf40bbaf4b",
+      "computedHash": "dfbc498b72eefb9a7baebbef4965b9cd8292f46c581b602d59012b88e92cf668",
+      "skillPath": "plugins/expo/skills/expo-examples/SKILL.md",
+      "source": "expo/skills",
+      "sourceType": "github"
+    },
+    "expo-ui": {
+      "commit": "a857fb5364531d58c6e702b3398acfbf40bbaf4b",
+      "computedHash": "7314eef4d38959d0223f70ed05df364ef67b976dc181fa223cc482af338bc3d2",
+      "skillPath": "plugins/expo/skills/expo-ui/SKILL.md",
+      "source": "expo/skills",
+      "sourceType": "github"
+    }
+  },
+  "version": 2
+}

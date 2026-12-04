@@ -1,24 +1,37 @@
 import { BambiniCard } from '@/components/design-system/BambiniCard';
 import { BambiniText } from '@/components/design-system/BambiniText';
+import { OptimizedImage } from '@/components/design-system/OptimizedImage';
 import { useColorScheme } from '@/components/useColorScheme';
 import Colors from '@/constants/Colors';
 import { useShopCategories } from '@/hooks/useShop';
+import { useRefresh } from '@/hooks/useRefresh';
 import { useRouter } from 'expo-router';
 import { ChevronRight, ShoppingBag, Sparkles, Star } from 'lucide-react-native';
 import React from 'react';
-import { ActivityIndicator, Image, ScrollView, StyleSheet, TouchableOpacity, View } from 'react-native';
+import { Image as CachedImage } from 'expo-image';
+import { ActivityIndicator, RefreshControl, ScrollView, StyleSheet, TouchableOpacity, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Animated, { FadeInDown } from 'react-native-reanimated';
 
 import { ShopHeaderSlider } from '@/components/shop/ShopHeaderSlider';
+import { optimizedImageUrl } from '@/utils/images';
+
+const FALLBACK_IMAGE = 'https://images.unsplash.com/photo-1515488042361-ee00e0ddd4e4';
 
 export default function ShopScreen() {
   const insets = useSafeAreaInsets();
   const colorScheme = useColorScheme();
   const theme = Colors[colorScheme === 'dark' ? 'dark' : 'light'];
   const router = useRouter();
+  const { refreshing, onRefresh } = useRefresh();
 
   const { data: categories, isLoading } = useShopCategories();
+  const items = categories || [];
+
+  React.useEffect(() => {
+    if (items.length === 0) return;
+    CachedImage.prefetch(items.map(c => optimizedImageUrl(c.image_url || FALLBACK_IMAGE, 500))).catch(() => {});
+  }, [items]);
 
   if (isLoading) {
     return (
@@ -28,17 +41,18 @@ export default function ShopScreen() {
     );
   }
 
-  const items = categories || [];
-
   return (
-    <View style={[styles.container, { backgroundColor: '#f9f5ea' }]}>
+    <View style={[styles.container, { backgroundColor: theme.background }]}>
       <ScrollView 
           contentContainerStyle={{ paddingBottom: insets.bottom + 20 }}
           showsVerticalScrollIndicator={false}
+          refreshControl={
+              <RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={theme.tint} colors={[theme.tint]} />
+          }
       >
         <ShopHeaderSlider />
 
-        <View style={styles.content}>
+        <View style={[styles.content, { backgroundColor: theme.background }]}>
           <View style={styles.categoriesContainer}>
             {items.length > 0 ? (
               items.map((category, index) => (
@@ -53,7 +67,7 @@ export default function ShopScreen() {
                       })}
                       activeOpacity={0.9}
                   >
-                  <BambiniCard style={[styles.categoryCard, { backgroundColor: '#FFFFFF' }]}>
+                  <BambiniCard style={[styles.categoryCard, { backgroundColor: theme.surface }]}>
                     {category.name.includes('0-6') && (
                       <View style={styles.trendingBadge}>
                         <Star size={10} color="#FFF" fill="#FFF" />
@@ -62,24 +76,23 @@ export default function ShopScreen() {
                     )}
                     <View style={styles.cardContent}>
                       <View style={styles.textContainer}>
-                        <BambiniText variant="h3" style={styles.categoryName}>
+                        <BambiniText variant="h3" style={[styles.categoryName, { color: theme.text }]}>
                          {category.name}
                         </BambiniText>
-                        <BambiniText variant="caption" style={styles.categoryDesc} numberOfLines={2}>
+                        <BambiniText variant="caption" style={[styles.categoryDesc, { color: theme.textSecondary }]} numberOfLines={2}>
                           {category.description}
                         </BambiniText>
                         
-                        <View style={styles.exploreBtn}>
+                        <View style={[styles.exploreBtn, { backgroundColor: theme.background }]}>
                           <BambiniText variant="button" style={styles.exploreText}>EXPLORE</BambiniText>
-                          <ChevronRight size={16} color="#000" />
+                          <ChevronRight size={16} color={theme.text} />
                         </View>
                       </View>
                       
-                      <Image 
-                          source={{ uri: category.image_url || 'https://images.unsplash.com/photo-1515488042361-ee00e0ddd4e4' }} 
-                          style={styles.categoryImage}
-                          resizeMode="cover"
-                          defaultSource={{ uri: 'https://images.unsplash.com/photo-1515488042361-ee00e0ddd4e4' }} // Fallback
+                      <OptimizedImage
+                          uri={category.image_url || FALLBACK_IMAGE}
+                          width={500}
+                          style={[styles.categoryImage, { backgroundColor: theme.surfaceAlt }]}
                       />
                     </View>
                   </BambiniCard>
@@ -87,8 +100,8 @@ export default function ShopScreen() {
               </Animated.View>
               ))
             ) : (
-              <BambiniCard style={[styles.emptyCard, { backgroundColor: '#FFFFFF' }]}>
-                  <BambiniText variant="body" style={{ textAlign: 'center', color: '#666' }}>
+              <BambiniCard style={[styles.emptyCard, { backgroundColor: theme.surface, borderColor: theme.border }]}>
+                  <BambiniText variant="body" style={{ textAlign: 'center', color: theme.textSecondary }}>
                       Shop kits will appear here once your database is seeded.
                   </BambiniText>
               </BambiniCard>
@@ -103,28 +116,31 @@ export default function ShopScreen() {
             
             <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.horizontalScroll} contentContainerStyle={{ paddingRight: 40, paddingLeft: 20 }}>
                 <TouchableOpacity style={styles.miniCard}>
-                    <Image 
-                      source={{ uri: 'https://xoqrvcykpygfishrkgnt.supabase.co/storage/v1/object/public/shop/best_sellers_icon.png' }} 
-                      style={styles.miniIconImage} 
-                      resizeMode="contain"
+                    <OptimizedImage
+                      uri="https://xoqrvcykpygfishrkgnt.supabase.co/storage/v1/object/public/shop/best_sellers_icon.png"
+                      width={128}
+                      contentFit="contain"
+                      style={[styles.miniIconImage, { backgroundColor: theme.surface }]}
                     />
                     <BambiniText variant="button">Best Sellers</BambiniText>
                 </TouchableOpacity>
    
                 <TouchableOpacity style={styles.miniCard}>
-                    <Image 
-                      source={{ uri: 'https://xoqrvcykpygfishrkgnt.supabase.co/storage/v1/object/public/shop/new_arrivals_icon.png' }} 
-                      style={styles.miniIconImage} 
-                      resizeMode="contain"
+                    <OptimizedImage
+                      uri="https://xoqrvcykpygfishrkgnt.supabase.co/storage/v1/object/public/shop/new_arrivals_icon.png"
+                      width={128}
+                      contentFit="contain"
+                      style={[styles.miniIconImage, { backgroundColor: theme.surface }]}
                     />
                     <BambiniText variant="button">New Arrivals</BambiniText>
                 </TouchableOpacity>
    
                 <TouchableOpacity style={styles.miniCard}>
-                    <Image 
-                     source={{ uri: 'https://xoqrvcykpygfishrkgnt.supabase.co/storage/v1/object/public/shop/wooden_toys_icon.png' }} 
-                     style={styles.miniIconImage} 
-                     resizeMode="contain"
+                    <OptimizedImage
+                     uri="https://xoqrvcykpygfishrkgnt.supabase.co/storage/v1/object/public/shop/wooden_toys_icon.png"
+                     width={128}
+                     contentFit="contain"
+                     style={styles.miniIconImage}
                     />
                     <BambiniText variant="button">Wooden Toys</BambiniText>
                 </TouchableOpacity>

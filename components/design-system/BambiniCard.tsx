@@ -34,7 +34,7 @@ export function BambiniCard({
             styles.card,
             { backgroundColor: theme.surface || '#FFFFFF', padding: getPadding() },
             variant === 'elevated' && styles.elevated,
-            variant === 'outline' && { borderWidth: 1, borderColor: '#D4DFE6' },
+            variant === 'outline' && { borderWidth: 1, borderColor: theme.border },
             style
         ]}>
             {children}

@@ -1,6 +1,7 @@
 import { BambiniButton } from '@/components/design-system/BambiniButton';
 import { BambiniInput } from '@/components/design-system/BambiniInput';
 import { BambiniText } from '@/components/design-system/BambiniText';
+import { useColorScheme } from '@/components/useColorScheme';
 import Colors from '@/constants/Colors';
 import { supabase } from '@/lib/supabase';
 import { clearAppCache } from '@/lib/query';
@@ -11,7 +12,7 @@ import { Alert, SafeAreaView, ScrollView, StyleSheet, TouchableOpacity, View } f
 
 export default function LoginScreen() {
     const router = useRouter();
-    const theme = Colors.light;
+    const theme = Colors[useColorScheme() ?? 'light'];
 
     const [email, setEmail] = useState('');
     const [password, setPassword] = useState('');
@@ -86,17 +87,17 @@ export default function LoginScreen() {
     }
 
     return (
-        <SafeAreaView style={[styles.container, { backgroundColor: '#f9f5ea' }]}>
+        <SafeAreaView style={[styles.container, { backgroundColor: theme.background }]}>
             <ScrollView contentContainerStyle={styles.scrollContent}>
                 <View style={styles.header}>
                     <TouchableOpacity
-                        style={styles.backButton}
+                        style={[styles.backButton, { backgroundColor: theme.surfaceAlt }]}
                         onPress={() => router.back()}
                     >
                         <ChevronLeft color={theme.text} size={28} />
                     </TouchableOpacity>
                     <BambiniText variant="h1" weight="bold">Welcome Back</BambiniText>
-                    <BambiniText variant="body" color="#636E72" style={styles.subtitle}>
+                    <BambiniText variant="body" color={theme.textSecondary} style={styles.subtitle}>
                         Sign in to continue tracking growth
                     </BambiniText>
                 </View>

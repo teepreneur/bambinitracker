@@ -1,5 +1,8 @@
 import { BambiniText } from '@/components/design-system/BambiniText';
+import { useColorScheme } from '@/components/useColorScheme';
+import Colors from '@/constants/Colors';
 import { useAddGrowthMeasurement, useDeleteGrowthMeasurement, useUpdateGrowthMeasurement } from '@/hooks/useData';
+import { withAlpha } from '@/utils/ui';
 import DateTimePicker from '@react-native-community/datetimepicker';
 import { format } from 'date-fns';
 import * as Haptics from 'expo-haptics';
@@ -10,12 +13,14 @@ import {
     KeyboardAvoidingView,
     Modal,
     Platform,
+    ScrollView,
     StyleSheet,
     TextInput,
     TouchableOpacity,
     TouchableWithoutFeedback,
     View
 } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 interface GrowthLogModalProps {
     childId: string;
@@ -25,6 +30,8 @@ interface GrowthLogModalProps {
 }
 
 export function GrowthLogModal({ childId, visible, onClose, measurementToEdit }: GrowthLogModalProps) {
+    const insets = useSafeAreaInsets();
+    const theme = Colors[useColorScheme() ?? 'light'];
     const { mutate: logGrowth, isPending: isAdding } = useAddGrowthMeasurement();
     const { mutate: updateGrowth, isPending: isUpdating } = useUpdateGrowthMeasurement();
     const { mutate: deleteGrowth, isPending: isDeleting } = useDeleteGrowthMeasurement();
@@ -118,30 +125,36 @@ export function GrowthLogModal({ childId, visible, onClose, measurementToEdit }:
             onRequestClose={onClose}
         >
             <TouchableWithoutFeedback onPress={onClose}>
-                <View style={styles.overlay}>
+                <View style={[styles.overlay, { backgroundColor: theme.overlay }]}>
                     <TouchableWithoutFeedback>
                         <KeyboardAvoidingView
                             behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
-                            style={styles.modalContent}
+                            style={[styles.modalContent, { backgroundColor: theme.surface, paddingBottom: Math.max(insets.bottom, 16) + 24 }]}
                         >
                             {/* Header */}
                             <View style={styles.header}>
-                                <BambiniText variant="h2" weight="bold" color="#1F2937">
+                                <BambiniText variant="h2" weight="bold" color={theme.text}>
                                     {measurementToEdit ? 'Edit Growth' : 'Log Growth'}
                                 </BambiniText>
                                 <TouchableOpacity onPress={onClose} hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}>
-                                    <X color="#6B7280" size={24} />
+                                    <X color={theme.textSecondary} size={24} />
                                 </TouchableOpacity>
                             </View>
 
-                            {/* Date Picker */}
+                            <ScrollView
+                                style={{ flexShrink: 1 }}
+                                showsVerticalScrollIndicator={false}
+                                keyboardShouldPersistTaps="handled"
+                                contentContainerStyle={{ paddingBottom: 16 }}
+                            >
+                                {/* Date Picker */}
                             <TouchableOpacity
-                                style={styles.dateRow}
+                                style={[styles.dateRow, { backgroundColor: theme.surfaceAlt }]}
                                 activeOpacity={0.7}
                                 onPress={() => setShowDatePicker(!showDatePicker)}
                             >
-                                <CalendarIcon color="#6B7280" size={16} />
-                                <BambiniText variant="body" color="#4B5563" style={{ marginLeft: 6 }}>
+                                <CalendarIcon color={theme.textSecondary} size={16} />
+                                <BambiniText variant="body" color={theme.text} style={{ marginLeft: 6 }}>
                                     {format(date, 'MMMM d, yyyy')}
                                 </BambiniText>
                             </TouchableOpacity>
@@ -161,51 +174,51 @@ export function GrowthLogModal({ childId, visible, onClose, measurementToEdit }:
                                 <View style={styles.inputGroup}>
                                     <View style={styles.labelRow}>
                                         <Scale color="#10B981" size={18} />
-                                        <BambiniText variant="body" weight="bold" color="#374151" style={{ marginLeft: 8 }}>
+                                        <BambiniText variant="body" weight="bold" color={theme.text} style={{ marginLeft: 8 }}>
                                             Weight (kg)
                                         </BambiniText>
                                     </View>
                                     <TextInput
-                                        style={styles.input}
+                                        style={[styles.input, { backgroundColor: theme.surfaceAlt, borderColor: theme.border, color: theme.text }]}
                                         placeholder="e.g. 5.2"
                                         keyboardType="decimal-pad"
                                         value={weight}
                                         onChangeText={setWeight}
-                                        placeholderTextColor="#9CA3AF"
+                                        placeholderTextColor={theme.textSecondary}
                                     />
                                 </View>
 
                                 <View style={styles.inputGroup}>
                                     <View style={styles.labelRow}>
                                         <Ruler color="#3B82F6" size={18} />
-                                        <BambiniText variant="body" weight="bold" color="#374151" style={{ marginLeft: 8 }}>
+                                        <BambiniText variant="body" weight="bold" color={theme.text} style={{ marginLeft: 8 }}>
                                             Height (cm)
                                         </BambiniText>
                                     </View>
                                     <TextInput
-                                        style={styles.input}
+                                        style={[styles.input, { backgroundColor: theme.surfaceAlt, borderColor: theme.border, color: theme.text }]}
                                         placeholder="e.g. 62.5"
                                         keyboardType="decimal-pad"
                                         value={height}
                                         onChangeText={setHeight}
-                                        placeholderTextColor="#9CA3AF"
+                                        placeholderTextColor={theme.textSecondary}
                                     />
                                 </View>
 
                                 <View style={styles.inputGroup}>
                                     <View style={styles.labelRow}>
                                         <Activity color="#8B5CF6" size={18} />
-                                        <BambiniText variant="body" weight="bold" color="#374151" style={{ marginLeft: 8 }}>
+                                        <BambiniText variant="body" weight="bold" color={theme.text} style={{ marginLeft: 8 }}>
                                             Head Circumference (cm)
                                         </BambiniText>
                                     </View>
                                     <TextInput
-                                        style={styles.input}
+                                        style={[styles.input, { backgroundColor: theme.surfaceAlt, borderColor: theme.border, color: theme.text }]}
                                         placeholder="e.g. 40.0"
                                         keyboardType="decimal-pad"
                                         value={headCirc}
                                         onChangeText={setHeadCirc}
-                                        placeholderTextColor="#9CA3AF"
+                                        placeholderTextColor={theme.textSecondary}
                                     />
                                 </View>
                             </View>
@@ -231,7 +244,7 @@ export function GrowthLogModal({ childId, visible, onClose, measurementToEdit }:
                             {/* Delete Button */}
                             {measurementToEdit && (
                                 <TouchableOpacity
-                                    style={styles.deleteBtn}
+                                    style={[styles.deleteBtn, { backgroundColor: withAlpha('#EF4444', 0.10), borderColor: withAlpha('#EF4444', 0.30) }]}
                                     onPress={handleDelete}
                                     disabled={isPending}
                                 >
@@ -241,6 +254,7 @@ export function GrowthLogModal({ childId, visible, onClose, measurementToEdit }:
                                     </BambiniText>
                                 </TouchableOpacity>
                             )}
+                            </ScrollView>
 
                         </KeyboardAvoidingView>
                     </TouchableWithoutFeedback>
@@ -261,7 +275,6 @@ const styles = StyleSheet.create({
         borderTopLeftRadius: 32,
         borderTopRightRadius: 32,
         padding: 24,
-        paddingBottom: Platform.OS === 'ios' ? 40 : 24,
         maxHeight: '90%',
     },
     header: {

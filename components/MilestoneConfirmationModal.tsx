@@ -5,8 +5,10 @@ import * as Haptics from 'expo-haptics';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { BambiniText } from './design-system/BambiniText';
 import { BambiniButton } from './design-system/BambiniButton';
+import { useColorScheme } from '@/components/useColorScheme';
+import Colors from '@/constants/Colors';
 import { MilestoneStatus } from '@/hooks/useData';
-import { getDomainColor, getDomainEmoji } from '@/utils/ui';
+import { getDomainColor, getDomainEmoji, withAlpha } from '@/utils/ui';
 
 interface MilestoneConfirmationModalProps {
     visible: boolean;
@@ -29,6 +31,7 @@ export function MilestoneConfirmationModal({
     onConfirm
 }: MilestoneConfirmationModalProps) {
     const insets = useSafeAreaInsets();
+    const theme = Colors[useColorScheme() ?? 'light'];
     if (!milestone) return null;
 
     const domainColor = getDomainColor(milestone.domain);
@@ -47,22 +50,22 @@ export function MilestoneConfirmationModal({
             transparent={true}
             onRequestClose={onClose}
         >
-            <View style={styles.modalOverlay}>
+            <View style={[styles.modalOverlay, { backgroundColor: theme.overlay }]}>
                 <View style={[
                     styles.modalContent,
                     { 
                         paddingBottom: Math.max(insets.bottom, 20) + 20,
-                        backgroundColor: '#f9f5ea'
+                        backgroundColor: theme.surface
                     }
                 ]}>
-                    <View style={styles.dragHandle} />
+                    <View style={[styles.dragHandle, { backgroundColor: theme.border }]} />
                     
                     <View style={styles.header}>
                         <View style={[styles.iconContainer, { backgroundColor: domainColor + '15' }]}>
                             <Star size={24} color={domainColor} fill={domainColor} />
                         </View>
-                        <TouchableOpacity onPress={onClose} style={styles.closeButton}>
-                            <X color="#666666" size={20} />
+                        <TouchableOpacity onPress={onClose} style={[styles.closeButton, { backgroundColor: theme.surfaceAlt }]}>
+                            <X color={theme.textSecondary} size={20} />
                         </TouchableOpacity>
                     </View>
 
@@ -71,11 +74,11 @@ export function MilestoneConfirmationModal({
                             Milestone Moment! ✨
                         </BambiniText>
                         
-                        <BambiniText variant="body" color="#555555" style={styles.subtitle}>
+                        <BambiniText variant="body" color={theme.textSecondary} style={styles.subtitle}>
                             Based on this activity, is {childName} showing signs of mastering this milestone?
                         </BambiniText>
 
-                        <View style={[styles.milestoneCard, { borderColor: domainColor + '30' }]}>
+                        <View style={[styles.milestoneCard, { borderColor: domainColor + '30', backgroundColor: theme.surface }]}>
                             <View style={styles.milestoneHeader}>
                                 <BambiniText style={{ fontSize: 24 }}>{emoji}</BambiniText>
                                 <View style={{ marginLeft: 12, flex: 1 }}>
@@ -87,52 +90,52 @@ export function MilestoneConfirmationModal({
                                     </BambiniText>
                                 </View>
                             </View>
-                            <BambiniText variant="caption" color="#666666" style={styles.milestoneDescription}>
+                            <BambiniText variant="caption" color={theme.textSecondary} style={styles.milestoneDescription}>
                                 {milestone.description}
                             </BambiniText>
                         </View>
 
                         <View style={styles.optionsContainer}>
                             <TouchableOpacity 
-                                style={[styles.optionButton, { borderColor: '#22C55E' }]}
+                                style={[styles.optionButton, { borderColor: '#22C55E', backgroundColor: theme.surface }]}
                                 onPress={() => handleSelectStatus('achieved')}
                             >
-                                <View style={[styles.optionIcon, { backgroundColor: '#DCFCE7' }]}>
+                                <View style={[styles.optionIcon, { backgroundColor: withAlpha('#22C55E', 0.16) }]}>
                                     <CheckCircle2 color="#22C55E" size={20} />
                                 </View>
                                 <View style={{ flex: 1 }}>
-                                    <BambiniText variant="body" weight="bold" color="#1A1A1A">Mastered!</BambiniText>
-                                    <BambiniText variant="caption" color="#666666">They can do this consistently</BambiniText>
+                                    <BambiniText variant="body" weight="bold" color={theme.text}>Mastered!</BambiniText>
+                                    <BambiniText variant="caption" color={theme.textSecondary}>They can do this consistently</BambiniText>
                                 </View>
-                                <ChevronRight color="#E0E0E0" size={20} />
+                                <ChevronRight color={theme.tabIconDefault} size={20} />
                             </TouchableOpacity>
 
                             <TouchableOpacity 
-                                style={[styles.optionButton, { borderColor: '#F5A623' }]}
+                                style={[styles.optionButton, { borderColor: '#F5A623', backgroundColor: theme.surface }]}
                                 onPress={() => handleSelectStatus('emerging')}
                             >
-                                <View style={[styles.optionIcon, { backgroundColor: '#FEF3C7' }]}>
+                                <View style={[styles.optionIcon, { backgroundColor: withAlpha('#F5A623', 0.16) }]}>
                                     <Sparkles color="#F5A623" size={20} />
                                 </View>
                                 <View style={{ flex: 1 }}>
-                                    <BambiniText variant="body" weight="bold" color="#1A1A1A">Emerging</BambiniText>
-                                    <BambiniText variant="caption" color="#666666">Starting to show signs of this</BambiniText>
+                                    <BambiniText variant="body" weight="bold" color={theme.text}>Emerging</BambiniText>
+                                    <BambiniText variant="caption" color={theme.textSecondary}>Starting to show signs of this</BambiniText>
                                 </View>
-                                <ChevronRight color="#E0E0E0" size={20} />
+                                <ChevronRight color={theme.tabIconDefault} size={20} />
                             </TouchableOpacity>
 
                             <TouchableOpacity 
-                                style={[styles.optionButton, { borderColor: '#E0E0E0' }]}
+                                style={[styles.optionButton, { borderColor: theme.border, backgroundColor: theme.surface }]}
                                 onPress={() => handleSelectStatus('not_yet')}
                             >
-                                <View style={[styles.optionIcon, { backgroundColor: '#F3F4F6' }]}>
-                                    <X color="#666666" size={20} />
+                                <View style={[styles.optionIcon, { backgroundColor: theme.surfaceAlt }]}>
+                                    <X color={theme.textSecondary} size={20} />
                                 </View>
                                 <View style={{ flex: 1 }}>
-                                    <BambiniText variant="body" weight="bold" color="#1A1A1A">Not Yet</BambiniText>
-                                    <BambiniText variant="caption" color="#666666">Still working on it</BambiniText>
+                                    <BambiniText variant="body" weight="bold" color={theme.text}>Not Yet</BambiniText>
+                                    <BambiniText variant="caption" color={theme.textSecondary}>Still working on it</BambiniText>
                                 </View>
-                                <ChevronRight color="#E0E0E0" size={20} />
+                                <ChevronRight color={theme.tabIconDefault} size={20} />
                             </TouchableOpacity>
                         </View>
                     </ScrollView>

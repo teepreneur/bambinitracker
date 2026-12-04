@@ -50,6 +50,11 @@ export function useLogVaccination() {
         onSuccess: (_, variables) => {
             queryClient.invalidateQueries({ queryKey: ['vaccinations', variables.childId] });
         },
+        onError: (error) => {
+            // Surface the actual PostgREST error (e.g. a missing column or RLS
+            // rejection) instead of failing silently behind a haptic.
+            console.error('[useLogVaccination] Failed to save vaccination:', error);
+        },
     });
 }
 

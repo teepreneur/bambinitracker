@@ -6,6 +6,7 @@ import * as Haptics from 'expo-haptics';
 import { Camera, X } from 'lucide-react-native';
 import React, { useState } from 'react';
 import { ActivityIndicator, KeyboardAvoidingView, Modal, Platform, ScrollView, StyleSheet, TextInput, TouchableOpacity, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 const COMMON_SYMPTOMS = [
     'Fever', 'Cough', 'Runny Nose', 'Vomiting', 'Diarrhea', 'Rash', 'Poor Appetite', 'Lethargy', 'Pain/Crying'
@@ -14,6 +15,7 @@ const COMMON_SYMPTOMS = [
 const SEVERITIES = ['Mild', 'Moderate', 'Severe'];
 
 export function SymptomLogModal({ childId, visible, onClose }: { childId: string; visible: boolean; onClose: () => void }) {
+    const insets = useSafeAreaInsets();
     const colorScheme = useColorScheme();
     const theme = Colors[colorScheme === 'dark' ? 'dark' : 'light'];
 
@@ -73,9 +75,9 @@ export function SymptomLogModal({ childId, visible, onClose }: { childId: string
         >
             <KeyboardAvoidingView
                 behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
-                style={styles.modalOverlay}
+                style={[styles.modalOverlay, { backgroundColor: theme.overlay }]}
             >
-                <View style={[styles.modalContent, { backgroundColor: '#FDFBF2' }]}>
+                <View style={[styles.modalContent, { backgroundColor: theme.surface }]}>
                     <View style={styles.header}>
                         <BambiniText variant="h2" weight="bold" color={theme.text}>
                             Log Symptoms
@@ -174,7 +176,7 @@ export function SymptomLogModal({ childId, visible, onClose }: { childId: string
                         <View style={{ height: 40 }} />
                     </ScrollView>
 
-                    <View style={[styles.footer, { borderTopColor: theme.border }]}>
+                    <View style={[styles.footer, { borderTopColor: theme.border, backgroundColor: theme.surface, paddingBottom: Math.max(insets.bottom, 20) }]}>
                         <TouchableOpacity
                             style={[
                                 styles.submitBtn,

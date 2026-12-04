@@ -12,8 +12,9 @@ import {
     useMilestoneSynthesis,
     MilestoneStatus
 } from '@/hooks/useData';
+import { useColorScheme } from '@/components/useColorScheme';
 import { getAgeInMonths } from '@/utils/childAge';
-import { DOMAIN_CONFIG } from '@/utils/ui';
+import { DOMAIN_CONFIG, withAlpha } from '@/utils/ui';
 
 const { width } = Dimensions.get('window');
 const CHART_SIZE = width * 0.78;
@@ -41,6 +42,7 @@ interface OverviewTabProps {
 }
 
 export function OverviewTab({ childId, childName, childDob, theme }: OverviewTabProps) {
+    const isDark = useColorScheme() === 'dark';
     const { data: catalog } = useMilestonesCatalog();
     const { data: achievedMilestones, isLoading } = useChildMilestones(childId);
     const { mutate: toggleMilestone } = useToggleChildMilestone();
@@ -96,17 +98,17 @@ export function OverviewTab({ childId, childName, childDob, theme }: OverviewTab
     return (
         <View>
             {aiInsight && !hiddenPrompts[aiInsight.milestone.id] && (
-                <View style={[styles.nudgeBanner, { backgroundColor: '#F0F9FF', borderWidth: 1, borderColor: '#BAE6FD', marginBottom: 16, width: '100%' }]}>
+                <View style={[styles.nudgeBanner, { backgroundColor: withAlpha('#0284C7', 0.10), borderWidth: 1, borderColor: withAlpha('#0284C7', 0.30), marginBottom: 16, width: '100%' }]}>
                     <View style={{ flexDirection: 'row', alignItems: 'center', marginBottom: 6, gap: 6 }}>
-                        <Sparkles size={16} color="#0284C7" />
-                        <BambiniText variant="caption" weight="bold" color="#0284C7">
+                        <Sparkles size={16} color={isDark ? '#7DD3FC' : '#0284C7'} />
+                        <BambiniText variant="caption" weight="bold" color={isDark ? '#7DD3FC' : '#0284C7'}>
                             AI Observation Insight
                         </BambiniText>
                     </View>
                     <BambiniText variant="body" color={theme.text}>
                         {aiInsight.reasoning} Is {childName} showing signs of:
                     </BambiniText>
-                    <View style={{ backgroundColor: '#ffffffaa', padding: 12, borderRadius: 12, marginVertical: 10, borderWidth: 1, borderColor: '#0000000a' }}>
+                    <View style={{ backgroundColor: theme.surface, padding: 12, borderRadius: 12, marginVertical: 10, borderWidth: 1, borderColor: theme.border }}>
                         <BambiniText variant="body" weight="bold" color={theme.text}>
                             {aiInsight.milestone.title}
                         </BambiniText>
@@ -116,7 +118,7 @@ export function OverviewTab({ childId, childName, childDob, theme }: OverviewTab
                     </View>
                     <View style={{ flexDirection: 'row', gap: 10 }}>
                         <TouchableOpacity
-                            style={[styles.miniActionBtn, { flex: 1, backgroundColor: '#0284C7', alignItems: 'center', paddingVertical: 10 }]}
+                            style={[styles.miniActionBtn, { flex: 1, backgroundColor: theme.tint, alignItems: 'center', paddingVertical: 10 }]}
                             onPress={() => {
                                 Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
                                 toggleMilestone({
@@ -129,12 +131,12 @@ export function OverviewTab({ childId, childName, childDob, theme }: OverviewTab
                             <BambiniText variant="caption" weight="bold" color="#FFFFFF">Yes, {aiInsight.suggested_status === 'achieved' ? 'Mastered!' : 'Emerging'}</BambiniText>
                         </TouchableOpacity>
                         <TouchableOpacity
-                            style={[styles.miniActionBtn, { flex: 1, backgroundColor: '#F0F9FF', borderWidth: 1, borderColor: '#BAE6FD', alignItems: 'center', paddingVertical: 10 }]}
+                            style={[styles.miniActionBtn, { flex: 1, backgroundColor: withAlpha('#0284C7', 0.10), borderWidth: 1, borderColor: withAlpha('#0284C7', 0.30), alignItems: 'center', paddingVertical: 10 }]}
                             onPress={() => {
                                 setHiddenPrompts(prev => ({ ...prev, [aiInsight.milestone.id]: true }));
                             }}
                         >
-                            <BambiniText variant="caption" weight="bold" color="#0284C7">Not Yet</BambiniText>
+                            <BambiniText variant="caption" weight="bold" color={isDark ? '#7DD3FC' : '#0284C7'}>Not Yet</BambiniText>
                         </TouchableOpacity>
                     </View>
                 </View>

@@ -8,10 +8,12 @@ import { useRouter } from 'expo-router';
 import { ChevronLeft } from 'lucide-react-native';
 import React, { useEffect, useState } from 'react';
 import { Alert, KeyboardAvoidingView, Platform, ScrollView, StyleSheet, TouchableOpacity, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { PARENT_AVATARS, ParentAvatar } from '@/components/design-system/ParentAvatar';
 
 export default function EditProfileScreen() {
+    const insets = useSafeAreaInsets();
     const router = useRouter();
     const colorScheme = useColorScheme();
     const theme = Colors[colorScheme === 'dark' ? 'dark' : 'light'];
@@ -63,14 +65,14 @@ export default function EditProfileScreen() {
 
     return (
         <KeyboardAvoidingView
-            style={{ flex: 1, backgroundColor: '#FDFBF2' }}
+            style={{ flex: 1, backgroundColor: theme.background }}
             behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
         >
             <ScrollView contentContainerStyle={styles.container} showsVerticalScrollIndicator={false}>
                 {/* Header */}
-                <View style={styles.header}>
-                    <TouchableOpacity style={styles.backButton} onPress={() => router.back()}>
-                        <ChevronLeft color="#1A1A1A" size={28} />
+                <View style={[styles.header, { paddingTop: insets.top + 12 }]}>
+                    <TouchableOpacity style={[styles.backButton, { backgroundColor: theme.surface }]} onPress={() => router.back()}>
+                        <ChevronLeft color={theme.text} size={28} />
                     </TouchableOpacity>
                     <BambiniText variant="h2" weight="bold" style={{ fontSize: 20 }}>Edit Profile</BambiniText>
                     <View style={{ width: 44 }} />
@@ -96,7 +98,7 @@ export default function EditProfileScreen() {
                             key={key}
                             style={[
                                 styles.avatarChoice,
-                                avatarUrl === key && styles.avatarChoiceActive
+                                avatarUrl === key && [styles.avatarChoiceActive, { borderColor: theme.tint }]
                             ]}
                             onPress={() => setAvatarUrl(key)}
                         >
@@ -106,12 +108,12 @@ export default function EditProfileScreen() {
                     <TouchableOpacity
                         style={[
                             styles.avatarChoice,
-                            { backgroundColor: '#F1F5F7', borderWidth: 1, borderColor: '#D4DFE6', borderStyle: 'dashed' },
-                            !avatarUrl && styles.avatarChoiceActive
+                            { backgroundColor: theme.surfaceAlt, borderWidth: 1, borderColor: theme.border, borderStyle: 'dashed' },
+                            !avatarUrl && [styles.avatarChoiceActive, { borderColor: theme.tint }]
                         ]}
                         onPress={() => setAvatarUrl(null)}
                     >
-                        <BambiniText variant="body" weight="bold" color="#8E8E93" style={{ fontSize: 14 }}>
+                        <BambiniText variant="body" weight="bold" color={theme.textSecondary} style={{ fontSize: 14 }}>
                             {initials}
                         </BambiniText>
                     </TouchableOpacity>

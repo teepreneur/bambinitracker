@@ -12,7 +12,9 @@ import {
     useMilestoneSynthesis,
     MilestoneStatus
 } from '@/hooks/useData';
+import { useColorScheme } from '@/components/useColorScheme';
 import { getAgeInMonths } from '@/utils/childAge';
+import { withAlpha } from '@/utils/ui';
 import { getDomainColor, getDomainEmoji } from '@/utils/ui';
 
 const AGE_STAGES = [
@@ -42,6 +44,7 @@ interface MilestonesTabProps {
 }
 
 export function MilestonesTab({ childId, childDob, theme }: MilestonesTabProps) {
+    const isDark = useColorScheme() === 'dark';
     const ageMonths = getAgeInMonths(childDob);
     const defaultStage = getDefaultStageIndex(ageMonths);
 
@@ -91,24 +94,24 @@ export function MilestonesTab({ childId, childDob, theme }: MilestonesTabProps) 
                 </BambiniText>
                 
                 <TouchableOpacity 
-                    style={{ flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: '#F0F9FF', paddingHorizontal: 10, paddingVertical: 4, borderRadius: 20, borderWidth: 1, borderColor: '#BAE6FD' }}
+                    style={{ flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: withAlpha('#0284C7', 0.10), paddingHorizontal: 10, paddingVertical: 4, borderRadius: 20, borderWidth: 1, borderColor: withAlpha('#0284C7', 0.30) }}
                     onPress={() => {
                         Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
                         setShowAIModal(true);
                     }}
                 >
-                    <Sparkles size={14} color="#0284C7" />
-                    <BambiniText variant="caption" weight="bold" color="#0284C7">AI Insight</BambiniText>
+                    <Sparkles size={14} color={isDark ? '#7DD3FC' : '#0284C7'} />
+                    <BambiniText variant="caption" weight="bold" color={isDark ? '#7DD3FC' : '#0284C7'}>AI Insight</BambiniText>
                 </TouchableOpacity>
             </View>
 
             <Modal visible={showAIModal} transparent animationType="fade">
                 <View style={styles.modalOverlay}>
-                    <View style={[styles.modalContent, { padding: 24, maxHeight: '80%' }]}>
+                    <View style={[styles.modalContent, { padding: 24, maxHeight: '80%', backgroundColor: theme.surface }]}>
                         <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 20 }}>
                             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-                                <View style={{ backgroundColor: '#F0F9FF', padding: 8, borderRadius: 12 }}>
-                                    <Sparkles size={24} color="#0284C7" />
+                                <View style={{ backgroundColor: withAlpha('#0284C7', 0.10), padding: 8, borderRadius: 12 }}>
+                                    <Sparkles size={24} color={isDark ? '#7DD3FC' : '#0284C7'} />
                                 </View>
                                 <BambiniText variant="h3" weight="bold">Progress Insight</BambiniText>
                             </View>
@@ -120,7 +123,7 @@ export function MilestonesTab({ childId, childDob, theme }: MilestonesTabProps) 
                         <ScrollView showsVerticalScrollIndicator={false}>
                             {isAILoading ? (
                                 <View style={{ padding: 40, alignItems: 'center' }}>
-                                    <ActivityIndicator size="large" color="#0284C7" />
+                                    <ActivityIndicator size="large" color={theme.primary} />
                                     <BambiniText variant="caption" color={theme.textSecondary} style={{ marginTop: 12 }}>
                                         Synthesizing your observations...
                                     </BambiniText>
@@ -131,7 +134,7 @@ export function MilestonesTab({ childId, childDob, theme }: MilestonesTabProps) 
                                         {aiInsight.reasoning}
                                     </BambiniText>
                                     
-                                    <View style={{ marginTop: 24, padding: 16, backgroundColor: '#F8FAFC', borderRadius: 16, borderWidth: 1, borderColor: '#EDF2F7' }}>
+                                    <View style={{ marginTop: 24, padding: 16, backgroundColor: theme.surfaceAlt, borderRadius: 16, borderWidth: 1, borderColor: theme.border }}>
                                         <BambiniText variant="caption" weight="bold" color={theme.textSecondary} style={{ marginBottom: 12, textTransform: 'uppercase' }}>
                                             Suggested Milestone
                                         </BambiniText>
@@ -288,7 +291,7 @@ function DomainHub({ items, statusMap, onSelectDomain, theme }: any) {
                         key={domainKey}
                         onPress={() => onSelectDomain(domainKey)}
                         activeOpacity={0.8}
-                        style={[styles.domainHubCard, { borderColor: theme.border }]}
+                        style={[styles.domainHubCard, { borderColor: theme.border, backgroundColor: theme.surface }]}
                     >
                         <View style={[styles.domainHubIcon, { backgroundColor: domainColor + '20' }]}>
                             <BambiniText style={{ fontSize: 24 }}>{emoji}</BambiniText>
@@ -321,7 +324,7 @@ function MilestoneTileBoard({ domain, items, statusMap, handleStatus, onBack, th
     return (
         <View style={{ width: '100%' }}>
             <View style={{ flexDirection: 'row', alignItems: 'center', marginBottom: 20 }}>
-                <TouchableOpacity onPress={onBack} style={styles.backButton}>
+                <TouchableOpacity onPress={onBack} style={[styles.backButton, { backgroundColor: theme.surfaceAlt }]}>
                     <ChevronRight size={24} color={theme.text} style={{ transform: [{ rotate: '180deg' }] }} />
                 </TouchableOpacity>
                 <View style={{ marginLeft: 8 }}>
@@ -396,11 +399,11 @@ function MilestoneTile({ item, currentStatus, domainColor, handleStatus, theme }
                     handleStatus(item.id, isAchieved ? 'not_yet' : 'achieved');
                 }}
             >
-                <CheckCircle2 size={22} color={isAchieved ? '#FFFFFF' : '#E0E0E0'} fill={isAchieved ? '#22C55E' : 'rgba(0,0,0,0.05)'} />
+                <CheckCircle2 size={22} color={isAchieved ? '#FFFFFF' : theme.tabIconDefault} fill={isAchieved ? '#22C55E' : theme.surfaceAlt} />
             </TouchableOpacity>
 
             {isDetailsVisible && (
-                <View style={styles.tileDetailsOverlay}>
+                <View style={[styles.tileDetailsOverlay, { backgroundColor: theme.surface }]}>
                     <BambiniText variant="caption" color={theme.text} weight="bold" style={{ marginBottom: 8, textAlign: 'center', fontSize: 10 }}>
                         {item.title}
                     </BambiniText>
@@ -439,6 +442,6 @@ const styles = StyleSheet.create({
     tileHeader: { marginBottom: 8, paddingHorizontal: 4 },
     tileBadge: { width: 36, height: 36, borderRadius: 18, alignItems: 'center', justifyContent: 'center' },
     tileCheckmark: { position: 'absolute', top: 6, right: 6 },
-    tileDetailsOverlay: { ...StyleSheet.absoluteFillObject, backgroundColor: 'rgba(255, 255, 255, 0.96)', padding: 10, justifyContent: 'center', alignItems: 'center' },
+    tileDetailsOverlay: { ...StyleSheet.absoluteFill, backgroundColor: 'rgba(255, 255, 255, 0.96)', padding: 10, justifyContent: 'center', alignItems: 'center' },
     miniActionBtn: { paddingHorizontal: 8, paddingVertical: 6, borderRadius: 12, alignItems: 'center', justifyContent: 'center' }
 });

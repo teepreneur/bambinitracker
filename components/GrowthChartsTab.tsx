@@ -1,7 +1,9 @@
 import { BambiniCard } from '@/components/design-system/BambiniCard';
 import { BambiniText } from '@/components/design-system/BambiniText';
+import { useColorScheme } from '@/components/useColorScheme';
 import { WHO_STANDARDS } from '@/constants/who_standards';
 import { useGrowthMeasurements } from '@/hooks/useData';
+import { withAlpha } from '@/utils/ui';
 import { differenceInMonths, format } from 'date-fns';
 import { Activity, Ruler, Scale, Sparkles } from 'lucide-react-native';
 import React from 'react';
@@ -13,6 +15,7 @@ const { width } = Dimensions.get('window');
 type MetricType = 'weight' | 'height' | 'head';
 
 export function GrowthChartsTab({ child, theme }: { child: any; theme: any }) {
+    const isDark = useColorScheme() === 'dark';
     const { data: measurements, isLoading } = useGrowthMeasurements(child?.id);
 
     // Parse measurement data into format expected by gifted-charts
@@ -119,14 +122,14 @@ export function GrowthChartsTab({ child, theme }: { child: any; theme: any }) {
         <ScrollView style={styles.container} showsVerticalScrollIndicator={false}>
             {/* Growth Insight Card */}
             {insight && (
-                <BambiniCard variant="flat" style={[styles.insightCard, { backgroundColor: '#F0F9FF', borderColor: '#BAE6FD' }]}>
+                <BambiniCard variant="flat" style={[styles.insightCard, { backgroundColor: withAlpha('#3B82F6', 0.10), borderColor: withAlpha('#3B82F6', 0.30) }]}>
                     <View style={styles.insightHeader}>
-                        <View style={[styles.insightIconBox, { backgroundColor: '#3B82F615' }]}>
+                        <View style={[styles.insightIconBox, { backgroundColor: withAlpha('#3B82F6', 0.16) }]}>
                             <Sparkles color="#3B82F6" size={20} />
                         </View>
-                        <BambiniText variant="h3" weight="bold" color="#0369A1">Growth Insight</BambiniText>
+                        <BambiniText variant="h3" weight="bold" color={isDark ? '#7DD3FC' : '#0369A1'}>Growth Insight</BambiniText>
                     </View>
-                    <BambiniText variant="body" color="#0EA5E9" style={{ lineHeight: 22 }}>
+                    <BambiniText variant="body" color={isDark ? '#7DD3FC' : '#0EA5E9'} style={{ lineHeight: 22 }}>
                         {insight.message}
                     </BambiniText>
                 </BambiniCard>
@@ -137,16 +140,16 @@ export function GrowthChartsTab({ child, theme }: { child: any; theme: any }) {
                 const Icon = config.icon;
 
                 return (
-                    <View key={config.id} style={[styles.chartCard, { marginBottom: 24 }]}>
+                    <View key={config.id} style={[styles.chartCard, { marginBottom: 24, backgroundColor: theme.surface }]}>
                         <View style={styles.chartHeader}>
                             <View style={[styles.iconBox, { backgroundColor: config.color + '20' }]}>
                                 <Icon color={config.color} size={24} />
                             </View>
                             <View style={{ marginLeft: 12 }}>
-                                <BambiniText variant="h3" weight="bold" color="#1F2937">
+                                <BambiniText variant="h3" weight="bold" color={theme.text}>
                                     {config.label}
                                 </BambiniText>
-                                <BambiniText variant="caption" color="#6B7280">
+                                <BambiniText variant="caption" color={theme.textSecondary}>
                                     Growth over time
                                 </BambiniText>
                             </View>
@@ -162,7 +165,7 @@ export function GrowthChartsTab({ child, theme }: { child: any; theme: any }) {
                                     spacing={60}
                                     initialSpacing={20}
                                     color={config.color}
-                                    color2="#D1D5DB"            // Grey color for WHO standard
+                                    color2={theme.tabIconDefault}            // Grey color for WHO standard
                                     thickness={4}
                                     thickness2={2}
                                     strokeDashArray2={[5, 5]}   // Dashed line for WHO standard
@@ -175,10 +178,10 @@ export function GrowthChartsTab({ child, theme }: { child: any; theme: any }) {
                                     textShiftY={-10}
                                     textFontSize={12}
                                     textColor={config.color}
-                                    yAxisColor="#E5E7EB"
-                                    xAxisColor="#E5E7EB"
-                                    yAxisTextStyle={{ color: '#9CA3AF', fontSize: 10, fontFamily: 'Nunito-SemiBold' }}
-                                    xAxisLabelTextStyle={{ color: '#9CA3AF', fontSize: 10, fontFamily: 'Nunito-SemiBold' }}
+                                    yAxisColor={theme.border}
+                                    xAxisColor={theme.border}
+                                    yAxisTextStyle={{ color: theme.textSecondary, fontSize: 10, fontFamily: 'Nunito-SemiBold' }}
+                                    xAxisLabelTextStyle={{ color: theme.textSecondary, fontSize: 10, fontFamily: 'Nunito-SemiBold' }}
                                     hideRules
                                     isAnimated
                                 />
@@ -189,13 +192,13 @@ export function GrowthChartsTab({ child, theme }: { child: any; theme: any }) {
                                         <BambiniText variant="caption" color={theme.textSecondary}>Child</BambiniText>
                                     </View>
                                     <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
-                                        <View style={{ width: 12, height: 2, backgroundColor: '#D1D5DB', borderRadius: 1 }} />
+                                        <View style={{ width: 12, height: 2, backgroundColor: theme.tabIconDefault, borderRadius: 1 }} />
                                         <BambiniText variant="caption" color={theme.textSecondary}>WHO 50th %ile</BambiniText>
                                     </View>
                                 </View>
                             </View>
                         ) : (
-                            <View style={styles.emptyChart}>
+                            <View style={[styles.emptyChart, { backgroundColor: theme.surfaceAlt }]}>
                                 <BambiniText variant="body" color={theme.textSecondary} style={{ textAlign: 'center' }}>
                                     No {config.label} data logged yet.
                                 </BambiniText>

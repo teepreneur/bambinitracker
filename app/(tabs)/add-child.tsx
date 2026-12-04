@@ -2,9 +2,11 @@ import { BambiniButton } from '@/components/design-system/BambiniButton';
 import { BambiniInput } from '@/components/design-system/BambiniInput';
 import { BambiniText } from '@/components/design-system/BambiniText';
 import { AVATARS, ChildAvatar } from '@/components/design-system/ChildAvatar';
+import { useColorScheme } from '@/components/useColorScheme';
 import Colors from '@/constants/Colors';
 import { supabase } from '@/lib/supabase';
 import DateTimePicker from '@react-native-community/datetimepicker';
+import { useQueryClient } from '@tanstack/react-query';
 import { useRouter } from 'expo-router';
 import { Calendar, ChevronLeft } from 'lucide-react-native';
 import React, { useState } from 'react';
@@ -12,7 +14,9 @@ import { Alert, Modal, Platform, SafeAreaView, ScrollView, StyleSheet, Touchable
 
 export default function AddChildScreen() {
     const router = useRouter();
-    const theme = Colors.light;
+    const queryClient = useQueryClient();
+    const colorScheme = useColorScheme();
+    const theme = Colors[colorScheme === 'dark' ? 'dark' : 'light'];
 
     const [name, setName] = useState('');
     const [dob, setDob] = useState(new Date());
@@ -56,8 +60,10 @@ export default function AddChildScreen() {
 
             if (linkError) throw linkError;
 
+            queryClient.invalidateQueries({ queryKey: ['children'] });
+
             Alert.alert('Success!', `${name} has been added.`);
-            router.replace('/(tabs)');
+            router.replace({ pathname: '/(tabs)', params: { addedChildId: child.id } });
         } catch (error: any) {
             Alert.alert('Error', error.message);
         } finally {
@@ -77,7 +83,7 @@ export default function AddChildScreen() {
                     </TouchableOpacity>
                     <View style={{ marginLeft: 32 }}>
                         <BambiniText variant="h1" weight="bold">Add Child</BambiniText>
-                        <BambiniText variant="body" color="#636E72" style={styles.subtitle}>
+                        <BambiniText variant="body" color={theme.textSecondary} style={styles.subtitle}>
                             Tell us a bit about your little one
                         </BambiniText>
                     </View>
@@ -114,7 +120,7 @@ export default function AddChildScreen() {
                     <View style={styles.fieldContainer}>
                         <BambiniText variant="label" weight="semibold" style={styles.label}>Date of Birth</BambiniText>
                         <TouchableOpacity
-                            style={styles.datePickerBtn}
+                            style={[styles.datePickerBtn, { backgroundColor: theme.surface, borderColor: theme.border }]}
                             onPress={() => setShowDatePicker(true)}
                         >
                             <Calendar color={theme.textSecondary} size={20} />
@@ -128,9 +134,9 @@ export default function AddChildScreen() {
                         <View>
                             {Platform.OS === 'ios' ? (
                                 <Modal transparent animationType="slide" visible={showDatePicker}>
-                                    <View style={styles.modalOverlay}>
-                                        <View style={styles.modalContent}>
-                                            <View style={styles.modalHeader}>
+                                    <View style={[styles.modalOverlay, { backgroundColor: theme.overlay }]}>
+                                        <View style={[styles.modalContent, { backgroundColor: theme.surface }]}>
+                                            <View style={[styles.modalHeader, { borderBottomColor: theme.border }]}>
                                                 <TouchableOpacity onPress={() => setShowDatePicker(false)}>
                                                     <BambiniText weight="bold" color="#2CC5BD" style={{ fontSize: 18 }}>Done</BambiniText>
                                                 </TouchableOpacity>
@@ -143,6 +149,7 @@ export default function AddChildScreen() {
                                                     if (selectedDate) setDob(selectedDate);
                                                 }}
                                                 maximumDate={new Date()}
+                                                themeVariant={colorScheme === 'dark' ? 'dark' : 'light'}
                                             />
                                         </View>
                                     </View>
@@ -170,6 +177,7 @@ export default function AddChildScreen() {
                                     key={option}
                                     style={[
                                         styles.genderOption,
+                                        { backgroundColor: theme.surface, borderColor: theme.border },
                                         gender === option && styles.genderOptionSelected
                                     ]}
                                     onPress={() => setGender(option)}

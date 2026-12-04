@@ -1,6 +1,9 @@
 import { User } from 'lucide-react-native';
 import React from 'react';
 import { Image, View } from 'react-native';
+
+import { useColorScheme } from '@/components/useColorScheme';
+import Colors from '@/constants/Colors';
 import { BambiniText } from './BambiniText';
 
 interface ParentAvatarProps {
@@ -17,6 +20,8 @@ export const PARENT_AVATARS: Record<string, any> = {
 };
 
 export const ParentAvatar = ({ avatarUrl, initials, size = 68 }: ParentAvatarProps) => {
+    const theme = Colors[useColorScheme() ?? 'light'];
+
     if (avatarUrl) {
         const localSource = PARENT_AVATARS[avatarUrl];
 
@@ -70,12 +75,12 @@ export const ParentAvatar = ({ avatarUrl, initials, size = 68 }: ParentAvatarPro
                 width: size,
                 height: size,
                 borderRadius: size / 2,
-                backgroundColor: '#F3EFEA',
+                backgroundColor: theme.surfaceAlt,
                 alignItems: 'center',
                 justifyContent: 'center',
             }}
         >
-            <User color="#A7A29B" size={size * 0.5} />
+            <User color={theme.tabIconDefault} size={size * 0.5} />
         </View>
     );
 };

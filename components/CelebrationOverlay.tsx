@@ -117,7 +117,7 @@ export function CelebrationOverlay({ visible, onClose, completedCount, goal, act
                     style={[
                         styles.content, 
                         { 
-                            backgroundColor: colorScheme === 'dark' ? '#1A1A1A' : '#FFFFFF',
+                            backgroundColor: theme.surface,
                             opacity: fadeAnim,
                             transform: [{ scale: scaleAnim }],
                             maxHeight: height - (insets.top + insets.bottom + 100),
@@ -125,11 +125,11 @@ export function CelebrationOverlay({ visible, onClose, completedCount, goal, act
                     ]}
                 >
                     <TouchableOpacity 
-                        style={[styles.closeButton, { top: 16 }]} 
+                        style={[styles.closeButton, { top: 16, backgroundColor: theme.surfaceAlt }]} 
                         onPress={onClose} 
                         hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
                     >
-                        <X color="#A0A0A0" size={20} />
+                        <X color={theme.textSecondary} size={20} />
                     </TouchableOpacity>
 
                     <ScrollView 
@@ -152,7 +152,7 @@ export function CelebrationOverlay({ visible, onClose, completedCount, goal, act
                             </BambiniText>
                             
                             <Animated.View style={{ opacity: staggerAnims[1], transform: [{ translateY: staggerAnims[1].interpolate({ inputRange: [0, 1], outputRange: [10, 0] }) }] }}>
-                                <BambiniText variant="body" style={styles.subtitle}>
+                                <BambiniText variant="body" color={theme.textSecondary} style={styles.subtitle}>
                                     You just captured a beautiful milestone:
                                 </BambiniText>
                                 <BambiniText variant="h2" weight="bold" color={theme.text} style={styles.activityName}>
@@ -165,7 +165,7 @@ export function CelebrationOverlay({ visible, onClose, completedCount, goal, act
                         <Animated.View 
                             style={[
                                 styles.progressContainer,
-                                { 
+                                { backgroundColor: theme.surfaceAlt, borderColor: theme.border, 
                                     opacity: staggerAnims[2],
                                     transform: [{ translateY: staggerAnims[2].interpolate({ inputRange: [0, 1], outputRange: [20, 0] }) }]
                                 }
@@ -181,7 +181,7 @@ export function CelebrationOverlay({ visible, onClose, completedCount, goal, act
                                 </BambiniText>
                             </View>
                             
-                            <View style={[styles.progressTrack, { backgroundColor: '#F3F4F6' }]}>
+                            <View style={[styles.progressTrack, { backgroundColor: theme.border }]}>
                                 <Animated.View 
                                     style={[
                                         styles.progressBar, 
@@ -193,7 +193,7 @@ export function CelebrationOverlay({ visible, onClose, completedCount, goal, act
                                 />
                             </View>
                             
-                            <BambiniText variant="caption" color="#6B7280" style={styles.progressText} weight="medium">
+                            <BambiniText variant="caption" color={theme.textSecondary} style={styles.progressText} weight="medium">
                                 {completedCount === 0 ? "Starting the journey..." : 
                                  completedCount >= goal 
                                     ? "Goal crushed! You're an amazing parent! 🏆" 

@@ -6,12 +6,15 @@ import { useColorScheme } from '@/components/useColorScheme';
 import Colors from '@/constants/Colors';
 import { useChildren, useDeleteChild, useUpdateChild } from '@/hooks/useData';
 import DateTimePicker from '@react-native-community/datetimepicker';
+import { withAlpha } from '@/utils/ui';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { Calendar, ChevronLeft, Trash2 } from 'lucide-react-native';
 import React, { useEffect, useMemo, useState } from 'react';
 import { Alert, Image, KeyboardAvoidingView, Platform, ScrollView, StyleSheet, TouchableOpacity, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 export default function EditChildScreen() {
+    const insets = useSafeAreaInsets();
     const router = useRouter();
     const { childId } = useLocalSearchParams();
     const colorScheme = useColorScheme();
@@ -124,14 +127,14 @@ export default function EditChildScreen() {
 
     return (
         <KeyboardAvoidingView
-            style={{ flex: 1, backgroundColor: '#FDFBF2' }}
+            style={{ flex: 1, backgroundColor: theme.background }}
             behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
         >
             <ScrollView contentContainerStyle={styles.container} showsVerticalScrollIndicator={false}>
                 {/* Header */}
-                <View style={styles.header}>
-                    <TouchableOpacity style={styles.backButton} onPress={() => router.back()}>
-                        <ChevronLeft color="#1A1A1A" size={28} />
+                <View style={[styles.header, { paddingTop: insets.top + 12 }]}>
+                    <TouchableOpacity style={[styles.backButton, { backgroundColor: theme.surface }]} onPress={() => router.back()}>
+                        <ChevronLeft color={theme.text} size={28} />
                     </TouchableOpacity>
                     <BambiniText variant="h2" weight="bold" style={{ fontSize: 20 }}>Edit Child</BambiniText>
                     <View style={{ width: 44 }} />
@@ -141,7 +144,7 @@ export default function EditChildScreen() {
                 <View style={styles.avatarSection}>
                     <ChildAvatar photoUrl={photoUrl} size={88} />
                     {dob ? (
-                        <BambiniText variant="body" color="#8E8E93" style={{ marginTop: 8 }}>
+                        <BambiniText variant="body" color={theme.textSecondary} style={{ marginTop: 8 }}>
                             {getChildAge(dob)}
                         </BambiniText>
                     ) : null}
@@ -162,7 +165,7 @@ export default function EditChildScreen() {
                             key={key}
                             style={[
                                 styles.avatarChoice,
-                                photoUrl === key && styles.avatarChoiceActive
+                                photoUrl === key && [styles.avatarChoiceActive, { borderColor: theme.tint }]
                             ]}
                             onPress={() => setPhotoUrl(key)}
                         >
@@ -172,12 +175,12 @@ export default function EditChildScreen() {
                     <TouchableOpacity
                         style={[
                             styles.avatarChoice,
-                            { backgroundColor: '#F1F5F7', borderWidth: 1, borderColor: '#D4DFE6', borderStyle: 'dashed' },
-                            !photoUrl && styles.avatarChoiceActive
+                            { backgroundColor: theme.surfaceAlt, borderWidth: 1, borderColor: theme.border, borderStyle: 'dashed' },
+                            !photoUrl && [styles.avatarChoiceActive, { borderColor: theme.tint }]
                         ]}
                         onPress={() => setPhotoUrl(null)}
                     >
-                        <BambiniText variant="body" weight="bold" color="#8E8E93" style={{ fontSize: 14 }}>
+                        <BambiniText variant="body" weight="bold" color={theme.textSecondary} style={{ fontSize: 14 }}>
                             None
                         </BambiniText>
                     </TouchableOpacity>
@@ -197,11 +200,11 @@ export default function EditChildScreen() {
                         Date of Birth
                     </BambiniText>
                     <TouchableOpacity
-                        style={styles.datePickerButton}
+                        style={[styles.datePickerButton, { backgroundColor: theme.surface, borderColor: theme.border }]}
                         onPress={() => setShowDatePicker(!showDatePicker)}
                         activeOpacity={0.7}
                     >
-                        <BambiniText variant="body" color={dob ? '#1F2937' : '#9CA3AF'}>
+                        <BambiniText variant="body" color={dob ? theme.text : theme.textSecondary}>
                             {dob ? dob : 'Select Date (YYYY-MM-DD)'}
                         </BambiniText>
                         <Calendar color={theme.primary} size={20} />
@@ -228,14 +231,15 @@ export default function EditChildScreen() {
                                 key={opt}
                                 style={[
                                     styles.genderOption,
-                                    gender?.toLowerCase() === opt.toLowerCase() && styles.genderOptionActive,
+                                    { backgroundColor: theme.surface, borderColor: theme.border },
+                                    gender?.toLowerCase() === opt.toLowerCase() && { backgroundColor: theme.tintSoft, borderColor: theme.tint },
                                 ]}
                                 onPress={() => setGender(opt.toLowerCase())}
                             >
                                 <BambiniText
                                     variant="body"
                                     weight={gender?.toLowerCase() === opt.toLowerCase() ? 'bold' : 'medium'}
-                                    color={gender?.toLowerCase() === opt.toLowerCase() ? '#26B8B8' : '#8E8E93'}
+                                    color={gender?.toLowerCase() === opt.toLowerCase() ? theme.tint : theme.textSecondary}
                                 >
                                     {opt}
                                 </BambiniText>
@@ -255,7 +259,7 @@ export default function EditChildScreen() {
                 </View>
 
                 {/* Delete Button */}
-                <TouchableOpacity style={styles.deleteButton} onPress={handleDelete}>
+                <TouchableOpacity style={[styles.deleteButton, { backgroundColor: withAlpha('#FF6B6B', 0.10), borderColor: withAlpha('#FF6B6B', 0.25) }]} onPress={handleDelete}>
                     <Trash2 size={16} color="#FF6B6B" />
                     <BambiniText variant="body" weight="bold" color="#FF6B6B" style={{ marginLeft: 8 }}>
                         Remove Child

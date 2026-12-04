@@ -55,6 +55,49 @@ export function useActivitiesLibrary() {
     });
 }
 
+export interface ChildActivityItem {
+    id: string;
+    assignment_id: string;
+    isCompleted: boolean;
+    [key: string]: unknown;
+}
+
+/** Shared fetch so the query and the sync mutation return the exact same shape. */
+export async function fetchChildActivities(childId: string, currentDate: string): Promise<ChildActivityItem[]> {
+    const { data: existingActivities, error: fetchError } = await supabase
+        .from('child_activities')
+        .select(`
+            id,
+            assigned_at,
+            activity_id,
+            activities (*)
+        `)
+        .eq('child_id', childId);
+
+    if (fetchError) throw fetchError;
+
+    const { data: observations } = await supabase
+        .from('observations')
+        .select('activity_id')
+        .eq('child_id', childId);
+
+    const completedActivityIds = new Set(
+        (observations || []).map((o: { activity_id: string }) => o.activity_id)
+    );
+
+    return (existingActivities || [])
+        .filter(a => a.assigned_at?.startsWith(currentDate))
+        .map((ca: Record<string, unknown>) => {
+            const activity = (ca.activities || {}) as Record<string, unknown>;
+            return {
+                ...activity,
+                id: activity.id,
+                assignment_id: ca.id,
+                isCompleted: completedActivityIds.has(ca.activity_id as string)
+            };
+        }) as ChildActivityItem[];
+}
+
 /** Fetch activities assigned to a specific child for a given date */
 export function useChildActivities(childId?: string, ageDays?: number, currentDate?: string) {
     return useQuery({
@@ -62,43 +105,7 @@ export function useChildActivities(childId?: string, ageDays?: number, currentDa
         enabled: !!childId && !!currentDate,
         queryFn: async () => {
             if (__DEV__) console.log(`[useChildActivities] Fired! childId: ${childId}, date: ${currentDate}`);
-
-            // 1. Fetch activities assigned to this child
-            const { data: existingActivities, error: fetchError } = await supabase
-                .from('child_activities')
-                .select(`
-                    id,
-                    assigned_at,
-                    activity_id,
-                    activities (*)
-                `)
-                .eq('child_id', childId);
-
-            if (fetchError) throw fetchError;
-
-            // 2. Fetch observations
-            const { data: observations } = await supabase
-                .from('observations')
-                .select('activity_id')
-                .eq('child_id', childId);
-
-            const completedActivityIds = new Set(
-                (observations || []).map((o: { activity_id: string }) => o.activity_id)
-            );
-
-            // 3. Filter for Today (based on assignments)
-            const todayAssignments = existingActivities.filter(a => a.assigned_at?.startsWith(currentDate!));
-            
-            // 4. Return formatted
-            return todayAssignments.map((ca: Record<string, unknown>) => {
-                const activity = ca.activities as Record<string, unknown>;
-                return {
-                    ...activity,
-                    id: activity.id,
-                    assignment_id: ca.id,
-                    isCompleted: completedActivityIds.has(ca.activity_id as string)
-                };
-            });
+            return fetchChildActivities(childId!, currentDate!);
         },
     });
 }
@@ -115,21 +122,44 @@ export function useSyncDailyActivities() {
         mutationFn: async ({ childId, ageDays, currentDate }: { childId: string; ageDays: number; currentDate: string }) => {
             if (__DEV__) console.log(`[useSyncDailyActivities] Starting sync for ${currentDate}...`);
 
-            // 1. Fetch all assignments
-            const { data: existingAssignments, error: fetchError } = await supabase
-                .from('child_activities')
-                .select(`id, assigned_at, activity_id`)
-                .eq('child_id', childId);
+            // 1. Independent reads run in parallel — Gemini latency dominates,
+            // so don't also pay for four sequential DB round-trips.
+            const [
+                assignmentsRes,
+                observationsRes,
+                recentObsRes,
+                emergingMilestonesRes,
+            ] = await Promise.all([
+                supabase
+                    .from('child_activities')
+                    .select(`id, assigned_at, activity_id, activities(title)`)
+                    .eq('child_id', childId),
+                supabase
+                    .from('observations')
+                    .select('activity_id')
+                    .eq('child_id', childId),
+                supabase
+                    .from('observations')
+                    .select(`rating, note, activities(title)`)
+                    .eq('child_id', childId)
+                    .not('rating', 'is', null)
+                    .order('created_at', { ascending: false })
+                    .limit(5),
+                supabase
+                    .from('child_milestones')
+                    .select(`status, milestones_catalog!inner(title)`)
+                    .eq('child_id', childId)
+                    .eq('status', 'emerging')
+                    .limit(3),
+            ]);
 
-            if (fetchError) throw fetchError;
-
-            // 2. Fetch completed activity IDs
-            const { data: observations } = await supabase
-                .from('observations')
-                .select('activity_id')
-                .eq('child_id', childId);
-
-            const completedActivityIds = new Set((observations || []).map((o: { activity_id: string }) => o.activity_id));
+            if (assignmentsRes.error) throw assignmentsRes.error;
+            const existingAssignments = assignmentsRes.data || [];
+            const completedActivityIds = new Set(
+                (observationsRes.data || []).map((o: { activity_id: string }) => o.activity_id)
+            );
+            const recentObs = recentObsRes.data || [];
+            const emergingMilestonesData = emergingMilestonesRes.data || [];
 
             // 3. Categorize
             const todayAssignments = existingAssignments.filter(a => a.assigned_at?.startsWith(currentDate));
@@ -141,7 +171,7 @@ export function useSyncDailyActivities() {
 
             if (slotsNeeded <= 0) {
                 if (__DEV__) console.log('[useSyncDailyActivities] Slots already full.');
-                return { synced: 0 };
+                return { activities: await fetchChildActivities(childId, currentDate) };
             }
 
             // 4. ROLLOVER
@@ -161,16 +191,7 @@ export function useSyncDailyActivities() {
             if (slotsNeeded > 0) {
                 if (__DEV__) console.log(`[useSyncDailyActivities] Gemini sync needed: ${slotsNeeded} slots.`);
                 
-                // Fetch recent feedback
-                const { data: recentObs } = await supabase
-                    .from('observations')
-                    .select(`rating, note, activities(title)`)
-                    .eq('child_id', childId)
-                    .not('rating', 'is', null)
-                    .order('created_at', { ascending: false })
-                    .limit(5);
-
-                const recentFeedback = (recentObs || []).map((obs: Record<string, unknown>) => {
+                const recentFeedback = recentObs.map((obs: Record<string, unknown>) => {
                     const activities = obs.activities as { title?: string } | null;
                     return {
                         title: activities?.title || 'Unknown Activity',
@@ -185,14 +206,7 @@ export function useSyncDailyActivities() {
                         return activities?.title;
                     }).filter((t): t is string => Boolean(t));
 
-                const { data: emergingMilestonesData } = await supabase
-                    .from('child_milestones')
-                    .select(`status, milestones_catalog!inner(title)`)
-                    .eq('child_id', childId)
-                    .eq('status', 'emerging')
-                    .limit(3);
-
-                const emergingMilestones = (emergingMilestonesData || [])
+                const emergingMilestones = emergingMilestonesData
                     .map((m: Record<string, unknown>) => {
                         const catalog = m.milestones_catalog as { title?: string } | null;
                         return catalog?.title;
@@ -247,10 +261,15 @@ export function useSyncDailyActivities() {
                 }
             }
 
-            return { synced: 5 - slotsNeeded };
+            // Return the freshly shaped list so Home can paint it immediately,
+            // without waiting for a follow-up refetch.
+            return { activities: await fetchChildActivities(childId, currentDate) };
         },
-        onSuccess: () => {
-            queryClient.invalidateQueries({ queryKey: ['child_activities'] });
+        onSuccess: (result, variables) => {
+            queryClient.setQueryData(
+                ['child_activities', variables.childId, variables.currentDate, 'v5'],
+                result.activities
+            );
         }
     });
 }

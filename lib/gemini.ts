@@ -45,8 +45,15 @@ export async function generateActivities(
     });
 
     if (error) {
-        console.error("Error calling gemini-proxy for activities:", error);
-        throw new Error(error.message || 'Failed to generate activities');
+        // FunctionsHttpError hides the function's response body; surface it so
+        // a missing secret or a bad model name is visible in the logs.
+        let responseBody = '';
+        try {
+            const response = (error as any)?.context?.response;
+            if (response) responseBody = await response.text();
+        } catch { /* ignore read errors */ }
+        console.error("Error calling gemini-proxy for activities:", error, responseBody);
+        throw new Error(responseBody || error.message || 'Failed to generate activities');
     }
 
     // The Edge Function returns the validated array directly

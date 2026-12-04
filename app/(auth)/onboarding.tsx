@@ -3,7 +3,7 @@ import { BambiniText } from '@/components/design-system/BambiniText';
 import { useRouter } from 'expo-router';
 import { ChevronLeft } from 'lucide-react-native';
 import React, { useRef, useState } from 'react';
-import { Dimensions, Image, NativeScrollEvent, NativeSyntheticEvent, SafeAreaView, ScrollView, StyleSheet, TouchableOpacity, View } from 'react-native';
+import { Dimensions, Image, NativeScrollEvent, NativeSyntheticEvent, SafeAreaView, ScrollView, type ScrollViewInstance, StyleSheet, TouchableOpacity, View } from 'react-native';
 
 const { width } = Dimensions.get('window');
 
@@ -31,7 +31,7 @@ const SLIDES = [
 export default function OnboardingScreen() {
     const router = useRouter();
     const [currentSlide, setCurrentSlide] = useState(0);
-    const scrollRef = useRef<ScrollView>(null);
+    const scrollRef = useRef<ScrollViewInstance>(null);
 
     const currentSlideData = SLIDES[currentSlide];
 

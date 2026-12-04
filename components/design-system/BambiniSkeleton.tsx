@@ -1,6 +1,9 @@
 import React from 'react';
 import { Animated, ViewStyle } from 'react-native';
 
+import { useColorScheme } from '@/components/useColorScheme';
+import Colors from '@/constants/Colors';
+
 interface SkeletonProps {
     width?: number | string;
     height?: number | string;
@@ -9,6 +12,7 @@ interface SkeletonProps {
 }
 
 export const BambiniSkeleton = ({ width, height, borderRadius, style }: SkeletonProps) => {
+    const theme = Colors[useColorScheme() ?? 'light'];
     const opacity = new Animated.Value(0.3);
 
     Animated.loop(
@@ -33,7 +37,7 @@ export const BambiniSkeleton = ({ width, height, borderRadius, style }: Skeleton
                     width: width as any,
                     height: height as any,
                     borderRadius: borderRadius || 8,
-                    backgroundColor: '#E5E0D8',
+                    backgroundColor: theme.surfaceAlt,
                     opacity,
                 },
                 style,

@@ -1,5 +1,6 @@
 import { useColorScheme } from '@/components/useColorScheme';
 import Colors from '@/constants/Colors';
+import { withAlpha } from '@/utils/ui';
 import { Eye, EyeOff } from 'lucide-react-native';
 import React, { useState } from 'react';
 import { StyleSheet, TextInput, TextInputProps, TouchableOpacity, View, ViewStyle } from 'react-native';
@@ -27,8 +28,8 @@ export function BambiniInput({ label, error, containerStyle, isPassword, ...prop
             <View style={[
                 styles.inputContainer,
                 {
-                    backgroundColor: 'rgba(255, 255, 255, 0.65)', // Soft translucent white instead of harsh solid white
-                    borderColor: error ? '#FF6B6B' : 'rgba(43, 196, 169, 0.15)', // Faint primary teal border instead of harsh gray
+                    backgroundColor: theme.surface,
+                    borderColor: error ? '#FF6B6B' : withAlpha(theme.tint, 0.25),
                     height: props.multiline ? 'auto' : 56,
                     minHeight: props.multiline ? 100 : 56,
                     alignItems: props.multiline ? 'flex-start' : 'center',
@@ -41,7 +42,7 @@ export function BambiniInput({ label, error, containerStyle, isPassword, ...prop
                         { color: theme.text },
                         props.multiline && { textAlignVertical: 'top' }
                     ]}
-                    placeholderTextColor="#636E72"
+                    placeholderTextColor={theme.textSecondary}
                     secureTextEntry={isPassword ? !isPasswordVisible : props.secureTextEntry}
                     {...props}
                 />
@@ -51,9 +52,9 @@ export function BambiniInput({ label, error, containerStyle, isPassword, ...prop
                         onPress={() => setIsPasswordVisible(!isPasswordVisible)}
                     >
                         {isPasswordVisible ? (
-                            <EyeOff color="#9AA6B2" size={20} />
+                            <EyeOff color={theme.tabIconDefault} size={20} />
                         ) : (
-                            <Eye color="#9AA6B2" size={20} />
+                            <Eye color={theme.tabIconDefault} size={20} />
                         )}
                     </TouchableOpacity>
                 )}

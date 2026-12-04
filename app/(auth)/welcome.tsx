@@ -1,5 +1,7 @@
 import { BambiniButton } from '@/components/design-system/BambiniButton';
 import { BambiniText } from '@/components/design-system/BambiniText';
+import { useColorScheme } from '@/components/useColorScheme';
+import Colors from '@/constants/Colors';
 import { useRouter } from 'expo-router';
 import React from 'react';
 import { Dimensions, Image, SafeAreaView, StyleSheet, TouchableOpacity, View } from 'react-native';
@@ -9,9 +11,10 @@ const { width } = Dimensions.get('window');
 
 export default function WelcomeScreen() {
     const router = useRouter();
+    const theme = Colors[useColorScheme() ?? 'light'];
 
     return (
-        <View style={styles.container}>
+        <View style={[styles.container, { backgroundColor: theme.background }]}>
             <SafeAreaView style={styles.content}>
                 <View style={styles.topSection}>
                     <View style={styles.logoWrapper}>
@@ -26,12 +29,13 @@ export default function WelcomeScreen() {
                         </BambiniText>
                     </View>
 
-                    <BambiniText variant="h3" weight="regular" color="#8A7B76" style={styles.tagline}>
+                    <BambiniText variant="h3" weight="regular" color={theme.textSecondary} style={styles.tagline}>
                         Watch them grow, every step of the way
                     </BambiniText>
                 </View>
 
-                <View style={[styles.illustrationContainer, { backgroundColor: '#f9f5ea' }]}>
+                {/* Kept cream in both themes — the illustration was drawn for a light backdrop. */}
+                <View style={[styles.illustrationContainer, { backgroundColor: '#F9F5EA' }]}>
                     <Image
                         source={require('@/assets/images/onboarding/welcome_illustration.png')}
                         style={styles.illustration}
@@ -47,7 +51,7 @@ export default function WelcomeScreen() {
                         style={styles.button}
                     />
                     <TouchableOpacity onPress={() => router.push('/(auth)/login')}>
-                        <BambiniText variant="body" color="#136F6D" weight="semibold" style={styles.loginLink}>
+                        <BambiniText variant="body" color={theme.tint} weight="semibold" style={styles.loginLink}>
                             I have an account
                         </BambiniText>
                     </TouchableOpacity>

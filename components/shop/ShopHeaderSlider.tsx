@@ -1,7 +1,9 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Dimensions, FlatList, Image, StyleSheet, View, NativeScrollEvent, NativeSyntheticEvent } from 'react-native';
+import { Image } from 'expo-image';
+import { Dimensions, FlatList, StyleSheet, View, NativeScrollEvent, NativeSyntheticEvent } from 'react-native';
 import Animated, { 
   FadeIn, 
+  type SharedValue,
   useAnimatedStyle, 
   useSharedValue, 
   withTiming,
@@ -9,6 +11,7 @@ import Animated, {
   useAnimatedScrollHandler
 } from 'react-native-reanimated';
 import { BambiniText } from '../design-system/BambiniText';
+import { optimizedImageUrl } from '@/utils/images';
 
 const { width } = Dimensions.get('window');
 const SLIDE_WIDTH = width;
@@ -78,6 +81,12 @@ export const ShopHeaderSlider = () => {
     return () => clearInterval(timer);
   }, [activeIndex]);
 
+  // Warm the next slide so auto-play never shows a blank frame.
+  useEffect(() => {
+    const next = SLIDES[(activeIndex + 1) % SLIDES.length];
+    Image.prefetch([optimizedImageUrl(next.image, 1200), optimizedImageUrl(next.placeholder, 1200)]).catch(() => {});
+  }, [activeIndex]);
+
   const onScroll = useAnimatedScrollHandler({
     onScroll: (event) => {
       scrollX.value = event.contentOffset.x;
@@ -140,7 +149,7 @@ export const ShopHeaderSlider = () => {
   );
 };
 
-const SlideItem = ({ item, index, scrollX }: { item: any, index: number, scrollX: Animated.SharedValue<number> }) => {
+const SlideItem = ({ item, index, scrollX }: { item: any, index: number, scrollX: SharedValue<number> }) => {
   const [imgSource, setImgSource] = React.useState({ uri: item.image });
 
   const animatedTextStyle = useAnimatedStyle(() => {
@@ -165,10 +174,12 @@ const SlideItem = ({ item, index, scrollX }: { item: any, index: number, scrollX
 
   return (
     <View style={styles.slide}>
-      <Image 
-        source={imgSource} 
-        style={styles.image} 
-        resizeMode="cover" 
+      <Image
+        source={optimizedImageUrl(imgSource.uri, 1200)}
+        style={styles.image}
+        contentFit="cover"
+        cachePolicy="memory-disk"
+        transition={200}
         onError={() => setImgSource({ uri: item.placeholder })}
       />
       <View style={styles.overlay} />
@@ -197,7 +208,7 @@ const styles = StyleSheet.create({
     height: '100%',
   },
   overlay: {
-    ...StyleSheet.absoluteFillObject,
+    ...StyleSheet.absoluteFill,
     backgroundColor: 'rgba(0,0,0,0.25)', // Subtle darkening for readability
   },
   textContainer: {

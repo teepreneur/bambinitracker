@@ -4,16 +4,20 @@ import { HealthTabView } from '@/components/HealthTabView';
 import { useColorScheme } from '@/components/useColorScheme';
 import Colors from '@/constants/Colors';
 import { useChildren } from '@/hooks/useData';
+import { useRefresh } from '@/hooks/useRefresh';
 import { useDoctorSummary } from '@/hooks/useDoctorSummary';
 import * as Haptics from 'expo-haptics';
 import { FileText } from 'lucide-react-native';
 import * as Sharing from 'expo-sharing';
 import React, { useState } from 'react';
-import { ActivityIndicator, Alert, ScrollView, StyleSheet, TouchableOpacity, View } from 'react-native';
+import { ActivityIndicator, Alert, RefreshControl, ScrollView, StyleSheet, TouchableOpacity, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 export default function HealthScreen() {
+    const insets = useSafeAreaInsets();
     const colorScheme = useColorScheme();
     const theme = Colors[colorScheme === 'dark' ? 'dark' : 'light'];
+    const { refreshing, onRefresh } = useRefresh();
     const [selectedChildIndex, setSelectedChildIndex] = useState(0);
 
     const { data: children, isLoading: loadingChildren } = useChildren();
@@ -41,12 +45,15 @@ export default function HealthScreen() {
 
     return (
         <ScrollView
-            style={[styles.container, { backgroundColor: '#f9f5ea' }]}
+            style={[styles.container, { backgroundColor: theme.background }]}
             contentContainerStyle={{ paddingBottom: 120 }}
             showsVerticalScrollIndicator={false}
+            refreshControl={
+                <RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={theme.tint} colors={[theme.tint]} />
+            }
         >
             {/* Header */}
-            <View style={styles.header}>
+            <View style={[styles.header, { paddingTop: insets.top + 16 }]}>
                 <View>
                     <BambiniText variant="h1" weight="bold" color={theme.text} style={{ fontSize: 24 }}>
                         Health
